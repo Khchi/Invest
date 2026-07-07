@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр · Инвестиционный аналитик-стажёр</title>
+  <style>
+/* ============================================================
+   Тренажёр инвест-аналитика — стили
+   Светлая тема, один акцент (глубокий синий), много воздуха
+   ============================================================ */
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-2: #F3F2EE;
+  --ink: #1F262B;
+  --ink-soft: #4A555C;
+  --ink-faint: #7A868D;
+  --line: #E6E3DC;
+  --line-strong: #D8D4CB;
+
+  --accent: #16588E;         /* глубокий синий */
+  --accent-ink: #0E3D64;
+  --accent-soft: #E8F0F7;
+  --accent-softer: #F2F7FB;
+
+  --ok: #1E7A54;             /* изумруд для «пройдено» */
+  --ok-soft: #E7F4EE;
+  --warn: #B25A0E;
+  --warn-soft: #FBF1E4;
+  --err: #B23B3B;
+  --err-soft: #FBECEC;
+
+  --bank-bg: #F4F1FA;        /* врезка «в банках» — другой фон */
+  --bank-border: #6A4FB0;
+  --bank-ink: #4B3A86;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(24,32,40,.04), 0 8px 24px rgba(24,32,40,.06);
+  --shadow-sm: 0 1px 2px rgba(24,32,40,.05);
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, "JetBrains Mono", "Menlo", "Consolas", monospace;
+
+  --sidebar-w: 300px;
+  --maxw: 860px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- Боковая навигация ---------- */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent); color: #fff;
+  display: grid; place-items: center;
+  font-weight: 700; letter-spacing: .5px; font-size: 15px;
+  flex: none;
+}
+.brand-title { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; }
+.brand-sub { font-size: 12.5px; color: var(--ink-faint); }
+
+.progress-box { padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.progress-label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); font-weight: 600; }
+.progress-count { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; color: var(--accent-ink); }
+.progress-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 99px; transition: width .45s cubic-bezier(.4,0,.2,1); }
+.progress-hint { font-size: 11.5px; color: var(--ink-faint); margin-top: 8px; line-height: 1.4; }
+
+.nav { flex: 1; overflow-y: auto; padding: 12px 12px 20px; }
+.nav-block { margin-bottom: 4px; }
+.nav-block-btn {
+  width: 100%; display: flex; align-items: center; gap: 9px;
+  background: none; border: none; cursor: pointer;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  font: inherit; font-weight: 650; font-size: 13.5px; color: var(--ink);
+  text-align: left;
+}
+.nav-block-btn:hover { background: var(--surface-2); }
+.nav-block-num {
+  flex: none; width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+}
+.nav-block-title { flex: 1; line-height: 1.25; }
+.nav-block-chev { flex: none; color: var(--ink-faint); transition: transform .2s; font-size: 11px; }
+.nav-block.collapsed .nav-block-chev { transform: rotate(-90deg); }
+
+.nav-subs { padding: 2px 0 6px 30px; overflow: hidden; }
+.nav-block.collapsed .nav-subs { display: none; }
+.nav-sub {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 7px;
+  font-size: 13px; color: var(--ink-soft); cursor: pointer;
+  line-height: 1.3; position: relative;
+}
+.nav-sub:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.nav-sub.active { background: var(--accent-softer); color: var(--accent-ink); font-weight: 600; }
+.nav-sub.active::before {
+  content: ""; position: absolute; left: -14px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 16px; border-radius: 3px; background: var(--accent);
+}
+.nav-sub-num { font-variant-numeric: tabular-nums; color: var(--ink-faint); font-size: 12px; flex: none; }
+.nav-sub.active .nav-sub-num { color: var(--accent); }
+.nav-sub-check {
+  flex: none; margin-left: auto; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); display: grid; place-items: center;
+  font-size: 10px; color: transparent; transition: all .2s;
+}
+.nav-sub.done .nav-sub-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+.sidebar-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-top: 1px solid var(--line);
+}
+.foot-link { font-size: 13px; font-weight: 600; }
+.reset-btn {
+  background: none; border: 1px solid var(--line-strong); border-radius: 7px;
+  padding: 5px 11px; font: inherit; font-size: 12px; color: var(--ink-soft); cursor: pointer;
+}
+.reset-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+/* ---------- Мобильная шапка ---------- */
+.topbar {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; height: 56px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  align-items: center; gap: 14px; padding: 0 16px; z-index: 50;
+}
+.burger { background: none; border: none; width: 26px; height: 26px; display: grid; gap: 5px; cursor: pointer; padding: 0; }
+.burger span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: .2s; }
+.topbar-title { font-weight: 700; font-size: 15px; flex: 1; }
+.topbar-progress { font-size: 13px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+
+.scrim { display: none; position: fixed; inset: 0; background: rgba(20,26,30,.4); z-index: 39; }
+
+/* ---------- Основной контент ---------- */
+.main { margin-left: var(--sidebar-w); padding: 0 40px 120px; }
+
+.hero { max-width: var(--maxw); margin: 0 auto; padding: 64px 0 30px; }
+.hero-kicker {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+  padding: 5px 12px; border-radius: 99px; margin-bottom: 20px;
+}
+.hero-title { font-size: 42px; line-height: 1.12; letter-spacing: -.025em; margin: 0 0 18px; font-weight: 800; }
+.hero-lead { font-size: 17px; color: var(--ink-soft); max-width: 660px; margin: 0 0 30px; }
+
+.hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.hero-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; cursor: pointer; transition: .18s; text-align: left; box-shadow: var(--shadow-sm);
+}
+.hero-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); text-decoration: none; }
+.hero-card-num { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .05em; }
+.hero-card-title { font-weight: 700; font-size: 16px; margin: 6px 0 4px; color: var(--ink); }
+.hero-card-meta { font-size: 12.5px; color: var(--ink-faint); }
+
+/* ---------- Блок ---------- */
+.block { max-width: var(--maxw); margin: 0 auto; padding-top: 40px; }
+.block-head { padding: 22px 0 6px; border-bottom: 2px solid var(--ink); margin-bottom: 8px; }
+.block-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.block-badge {
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--accent);
+  padding: 4px 12px; border-radius: 99px; letter-spacing: .04em;
+}
+.block-weight { font-size: 12.5px; color: var(--ink-faint); font-weight: 600; }
+.block-title { font-size: 30px; letter-spacing: -.02em; margin: 0; font-weight: 800; }
+.block-desc { color: var(--ink-soft); font-size: 15.5px; margin: 10px 0 0; }
+
+/* ---------- Дисклеймер (Блок 3) ---------- */
+.disclaimer {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--warn-soft); border: 1px solid #EAD3B4; border-left: 4px solid var(--warn);
+  border-radius: var(--radius); padding: 16px 18px; margin: 22px 0 10px;
+}
+.disclaimer-icon { font-size: 22px; flex: none; line-height: 1.2; }
+.disclaimer-body { font-size: 14px; color: #6B4A22; }
+.disclaimer-body strong { color: #5A3D18; }
+
+/* ---------- Карточка подтемы ---------- */
+.card {
+  scroll-margin-top: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 30px 32px; margin: 26px 0; box-shadow: var(--shadow-sm);
+}
+.card-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
+.card-num {
+  flex: none; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 15px;
+  color: var(--accent); background: var(--accent-soft); border-radius: 8px;
+  padding: 4px 10px; margin-top: 3px;
+}
+.card-title { font-size: 23px; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.2; flex: 1; }
+.card-done-badge {
+  flex: none; display: none; align-items: center; gap: 6px; margin-top: 4px;
+  font-size: 12.5px; font-weight: 700; color: var(--ok); background: var(--ok-soft);
+  padding: 4px 10px; border-radius: 99px;
+}
+.card.done .card-done-badge { display: inline-flex; }
+.card.done { border-color: #C7E4D5; }
+
+/* Секции внутри карточки */
+.sec { margin-top: 22px; }
+.sec-label {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--ink-faint); margin-bottom: 10px;
+}
+.sec-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.sec p { margin: 0 0 12px; }
+.sec p:last-child { margin-bottom: 0; }
+.sec ul, .sec ol { margin: 0 0 12px; padding-left: 22px; }
+.sec li { margin-bottom: 6px; }
+.sec li::marker { color: var(--accent); }
+
+/* Врезка «как в банках» */
+.bank {
+  margin-top: 24px; background: var(--bank-bg);
+  border: 1px solid #E0D8F0; border-left: 4px solid var(--bank-border);
+  border-radius: var(--radius); padding: 20px 22px;
+}
+.bank-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bank-icon { font-size: 20px; }
+.bank-title { font-weight: 800; font-size: 15px; color: var(--bank-ink); letter-spacing: -.01em; }
+.bank p { margin: 0 0 10px; color: #3D3563; }
+.bank p:last-child { margin-bottom: 0; }
+.bank strong { color: var(--bank-ink); }
+.bank ul { margin: 0 0 10px; padding-left: 20px; }
+.bank li { margin-bottom: 5px; color: #3D3563; }
+.bank li::marker { color: var(--bank-border); }
+
+/* ---------- Формулы ---------- */
+.formula {
+  font-family: var(--mono); font-size: 15px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 12px 16px; margin: 12px 0; overflow-x: auto; line-height: 1.9; color: var(--ink);
+}
+.formula .var { color: var(--accent-ink); font-style: italic; }
+code.inl { font-family: var(--mono); font-size: .9em; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 3px; }
+.frac .num { border-bottom: 1.4px solid currentColor; padding: 0 6px; }
+.frac .den { padding: 2px 6px 0; }
+
+/* Таблица типовых значений */
+.mini-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.mini-table th, .mini-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.mini-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-faint); font-weight: 700; }
+.mini-table td:first-child { font-weight: 600; }
+.mini-table tr:last-child td { border-bottom: none; }
+
+/* Раскрывающиеся пояснения */
+details.expl { border: 1px solid var(--line); border-radius: var(--radius-sm); margin: 8px 0; background: var(--surface); }
+details.expl > summary {
+  cursor: pointer; padding: 11px 15px; font-weight: 600; font-size: 14px; color: var(--accent-ink);
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.expl > summary::-webkit-details-marker { display: none; }
+details.expl > summary::before { content: "▸"; color: var(--accent); transition: transform .2s; font-size: 12px; }
+details.expl[open] > summary::before { transform: rotate(90deg); }
+details.expl .expl-body { padding: 0 15px 14px; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- Мини-задание ---------- */
+.task {
+  margin-top: 24px; background: var(--accent-softer);
+  border: 1px solid #D4E4F0; border-radius: var(--radius); padding: 20px 22px;
+}
+.task-label {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 12px;
+}
+.task-item + .task-item { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--line-strong); }
+.task-q { font-weight: 600; margin-bottom: 12px; }
+.task-q .num-inline { font-family: var(--mono); font-size: .92em; }
+
+/* Числовой ввод */
+.numeric-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.task input[type="text"], .task input[type="number"] {
+  font: inherit; font-family: var(--mono); font-size: 15px; padding: 9px 12px;
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); width: 160px; background: #fff; color: var(--ink);
+}
+.task input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.task .unit { color: var(--ink-faint); font-size: 14px; }
+
+/* Варианты ответа */
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; background: #fff; transition: .14s;
+}
+.choice:hover { border-color: var(--accent); background: var(--accent-softer); }
+.choice input { margin-top: 3px; accent-color: var(--accent); flex: none; }
+.choice.correct { border-color: var(--ok); background: var(--ok-soft); }
+.choice.wrong { border-color: var(--err); background: var(--err-soft); }
+.choice.locked { pointer-events: none; }
+.choice-text { flex: 1; font-size: 14.5px; }
+
+.btn {
+  font: inherit; font-weight: 650; font-size: 14px; padding: 9px 18px; border-radius: var(--radius-sm);
+  border: none; cursor: pointer; background: var(--accent); color: #fff; transition: .15s;
+}
+.btn:hover { background: var(--accent-ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: none; border: 1.5px solid var(--line-strong); color: var(--ink-soft); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+.btn-row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+.feedback { margin-top: 14px; padding: 13px 16px; border-radius: var(--radius-sm); font-size: 14px; display: none; }
+.feedback.show { display: block; }
+.feedback.ok { background: var(--ok-soft); border: 1px solid #C2E3D3; color: #15613F; }
+.feedback.no { background: var(--err-soft); border: 1px solid #EFC9C9; color: #8F2F2F; }
+.feedback strong { display: block; margin-bottom: 3px; }
+
+/* ---------- Калькуляторы (виджеты) ---------- */
+.widget {
+  margin-top: 24px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface);
+}
+.widget-head { background: var(--surface-2); padding: 13px 18px; border-bottom: 1px solid var(--line); }
+.widget-title { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 9px; }
+.widget-sub { font-size: 12.5px; color: var(--ink-faint); margin-top: 2px; }
+.widget-body { padding: 20px 18px; }
+
+.cf-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.cf-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-faint); font-weight: 700; padding: 4px 8px; text-align: left; }
+.cf-table td { padding: 4px 8px; }
+.cf-year { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.cf-input { font-family: var(--mono); font-size: 14px; padding: 7px 10px; border: 1.5px solid var(--line-strong); border-radius: 7px; width: 130px; background: #fff; color: var(--ink); }
+.cf-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cf-del { background: none; border: none; cursor: pointer; color: var(--ink-faint); font-size: 17px; padding: 0 6px; line-height: 1; }
+.cf-del:hover { color: var(--err); }
+
+.param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 8px 0 16px; }
+.param { display: flex; flex-direction: column; gap: 4px; }
+.param label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.param input, .param select { font: inherit; font-family: var(--mono); font-size: 14px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-radius: 7px; background: #fff; color: var(--ink); }
+.param input:focus, .param select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px; }
+.result-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+.result-card .rk { font-size: 12px; color: var(--ink-faint); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.result-card .rv { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--accent-ink); }
+.result-card.pos .rv { color: var(--ok); }
+.result-card.neg .rv { color: var(--err); }
+
+.verdict { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: 14px; background: var(--accent-softer); border: 1px solid #D4E4F0; }
+.verdict strong { color: var(--accent-ink); }
+.verdict .warn-line { color: var(--warn); margin-top: 8px; display: flex; gap: 8px; }
+.verdict .warn-line::before { content: "⚠"; }
+
+/* DCF-стэппер */
+.dcf-flow { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
+.dcf-step { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.dcf-step-n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+.dcf-step-label { font-size: 14px; }
+.dcf-step-label .sub { font-size: 12px; color: var(--ink-faint); }
+.dcf-step-val { font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--accent-ink); white-space: nowrap; }
+.dcf-step.final { background: var(--accent-soft); border-color: var(--accent); }
+.dcf-step.arrow { border: none; background: none; padding: 2px 14px; }
+.dcf-step.arrow .a { color: var(--ink-faint); font-size: 13px; }
+
+.dcf-years { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--mono); font-size: 12.5px; overflow-x: auto; display: block; }
+.dcf-years th, .dcf-years td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dcf-years th:first-child, .dcf-years td:first-child { text-align: left; font-family: var(--sans); font-weight: 600; }
+.dcf-years thead th { color: var(--ink-faint); font-size: 11px; }
+
+/* ---------- Prev / Next ---------- */
+.pager { display: flex; justify-content: space-between; gap: 14px; margin-top: 20px; }
+.pager a {
+  flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 13px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  transition: .15s; box-shadow: var(--shadow-sm);
+}
+.pager a:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+.pager a.next { text-align: right; }
+.pager .pager-dir { font-size: 12px; color: var(--ink-faint); font-weight: 600; }
+.pager .pager-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.pager a.empty { visibility: hidden; }
+
+/* ---------- Ресурсы ---------- */
+.resources { max-width: var(--maxw); margin: 60px auto 0; padding-top: 40px; border-top: 1px solid var(--line); }
+.section-head { margin-bottom: 22px; }
+.section-badge { font-size: 12px; font-weight: 700; color: #fff; background: var(--ink); padding: 4px 12px; border-radius: 99px; }
+.section-head h2 { font-size: 26px; letter-spacing: -.02em; margin: 12px 0 6px; }
+.section-lead { color: var(--ink-soft); font-size: 15px; margin: 0; }
+.res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.res-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+.res-group h3 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.res-group ul { list-style: none; margin: 0; padding: 0; }
+.res-group li { margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
+.res-group li:last-child { margin-bottom: 0; }
+.res-group a { font-weight: 600; }
+.res-note { font-size: 12.5px; color: var(--ink-faint); display: block; margin-top: 1px; }
+
+/* ---------- Footer ---------- */
+.footer { max-width: var(--maxw); margin: 50px auto 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-faint); }
+.footer-date { margin-top: 6px; font-weight: 600; }
+
+/* ---------- Наверх ---------- */
+.totop {
+  position: fixed; right: 26px; bottom: 26px; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: #fff; border: none; cursor: pointer; font-size: 19px;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: .25s; z-index: 30;
+}
+.totop.show { opacity: 1; pointer-events: auto; }
+.totop:hover { background: var(--accent-ink); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1080px) {
+  :root { --maxw: 760px; }
+  .main { padding: 0 28px 100px; }
+}
+
+@media (max-width: 860px) {
+  .topbar { display: flex; }
+  .sidebar {
+    transform: translateX(-100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 40px rgba(0,0,0,.15); width: 290px;
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim { display: block; }
+  .main { margin-left: 0; padding: 56px 18px 90px; }
+  .hero { padding: 34px 0 20px; }
+  .hero-title { font-size: 31px; }
+  .hero-lead { font-size: 16px; }
+  .hero-cards { grid-template-columns: 1fr; }
+  .card { padding: 24px 18px; }
+  .card-title { font-size: 20px; }
+  .block-title { font-size: 25px; }
+  .totop { right: 16px; bottom: 16px; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 27px; }
+  .card { padding: 20px 15px; }
+  .results, .param-grid { grid-template-columns: 1fr 1fr; }
+  .pager { flex-direction: column; }
+}
+
+</style>
+</head>
+<body>
+  <!-- Мобильная шапка -->
+  <header class="topbar" id="topbar">
+    <button class="burger" id="burger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title">Тренажёр аналитика</div>
+    <div class="topbar-progress" id="topbarProgress">0 / 0</div>
+  </header>
+
+  <!-- Боковая навигация -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">IA</div>
+      <div class="brand-text">
+        <div class="brand-title">Инвест-аналитик</div>
+        <div class="brand-sub">Тренажёр к собеседованию</div>
+      </div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-row">
+        <span class="progress-label">Прогресс</span>
+        <span class="progress-count" id="progressCount">0 / 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-hint" id="progressHint">Решайте мини-задания, чтобы отмечать подтемы</div>
+    </div>
+
+    <nav class="nav" id="nav"><!-- рендерится из content.js --></nav>
+
+    <div class="sidebar-foot">
+      <a href="#resources" class="foot-link" data-scroll>📚 Ресурсы</a>
+      <button class="reset-btn" id="resetBtn" title="Сбросить прогресс сессии">Сбросить</button>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Основной контент -->
+  <main class="main" id="main">
+    <section class="hero" id="top">
+      <div class="hero-kicker">Учебный тренажёр · офлайн</div>
+      <h1 class="hero-title">Подготовка на позицию<br />инвестиционного аналитика-стажёра</h1>
+      <p class="hero-lead">
+        Три блока: инвестиционная оценка, специфика раннего финансирования и институциональный
+        контекст РФ. Каждая подтема — теория, практика, врезка «как это устроено в банках 🏦»
+        и мини-задание с проверкой. Прогресс отмечается по мере решения задач.
+      </p>
+      <div class="hero-cards" id="heroCards"><!-- три карточки блоков --></div>
+    </section>
+
+    <div id="content"><!-- блоки и подтемы рендерятся из content.js --></div>
+
+    <!-- Ресурсы -->
+    <section class="resources" id="resources">
+      <div class="section-head">
+        <span class="section-badge">Ресурсы</span>
+        <h2>Внешние материалы для углубления</h2>
+        <p class="section-lead">Проверенные источники по оценке и институтам развития. Википедия сознательно не используется.</p>
+      </div>
+      <div class="res-grid" id="resGrid"><!-- рендерится из content.js --></div>
+    </section>
+
+    <footer class="footer">
+      <div>Учебный тренажёр. Данные носят образовательный характер и не являются инвестиционной рекомендацией.</div>
+      <div class="footer-date">Материалы Блока 3 проверены на 6 июля 2026 г.</div>
+    </footer>
+  </main>
+
+  <button class="totop" id="toTop" aria-label="Наверх">↑</button>
+
+  <script>
+/* ============================================================
+   КОНТЕНТ ТРЕНАЖЁРА
+   Структура: CONTENT.blocks[] -> subtopics[] -> { theory, practice, bank, widget?, tasks[] }
+   Формат задач:
+     { type:'numeric', prompt, answer, tolerance, unit, explanation }
+     { type:'choice',  prompt, options:[{text,correct}], explanation }   // «найди ошибку» = choice
+   Добавление подтемы описано в README.md
+   ============================================================ */
+
+const CONTENT = {
+  generatedAt: "6 июля 2026 г.",
+
+  blocks: [
+    /* =====================================================================
+       БЛОК 1 — ИНВЕСТИЦИОННАЯ ОЦЕНКА
+       ===================================================================== */
+    {
+      id: "b1",
+      num: 1,
+      title: "Инвестиционная оценка",
+      weight: "≈60% объёма — ядро собеседования",
+      desc: "Классический инструментарий оценки проектов и компаний: метрики эффективности, стоимость капитала, DCF и мультипликаторы. Именно здесь чаще всего «топят» на техническом интервью.",
+      subtopics: [
+
+        /* ---------- 1.1 ---------- */
+        {
+          id: "s1-1",
+          num: "1.1",
+          title: "Метрики эффективности: NPV, IRR, MIRR, DPP, PI",
+          theory: `
+            <p>Все метрики отвечают на один вопрос — <strong>создаёт ли проект стоимость</strong> — но по-разному и с разными допущениями.</p>
+
+            <p><strong>NPV (чистая приведённая стоимость)</strong> — сумма дисконтированных денежных потоков. Абсолютная мера созданной стоимости в деньгах сегодня.</p>
+            <div class="formula">NPV = Σ<sub>t=0..n</sub> <span class="frac"><span class="num">CF<sub>t</sub></span><span class="den">(1 + r)<sup>t</sup></span></span></div>
+            <p>Правило: принимаем проект, если <code class="inl">NPV &gt; 0</code>. Аддитивна (NPV портфеля = сумма NPV), поэтому это базовый критерий.</p>
+
+            <p><strong>IRR (внутренняя норма доходности)</strong> — ставка <span class="var">r</span>, при которой <code class="inl">NPV = 0</code>. Относительная мера («доходность проекта в %»), удобна для коммуникации, но с ловушками.</p>
+            <div class="formula">Σ<sub>t=0..n</sub> <span class="frac"><span class="num">CF<sub>t</sub></span><span class="den">(1 + IRR)<sup>t</sup></span></span> = 0</div>
+            <p>Правило: принимаем, если <code class="inl">IRR &gt; r</code> (ставки-барьера). Для <em>стандартного</em> потока (один минус в начале, дальше плюсы) NPV и IRR дают одинаковое решение.</p>
+
+            <p><strong>MIRR (модифицированная IRR)</strong> чинит два дефекта IRR: (1) нереалистичное допущение о реинвестировании под саму IRR и (2) множественность корней. Оттоки дисконтируются по ставке финансирования, притоки наращиваются по ставке реинвестирования до конца горизонта.</p>
+            <div class="formula">MIRR = <span class="frac"><span class="num"><sup>n</sup>√(FV<sub>притоков</sub> / −PV<sub>оттоков</sub>)</span><span class="den"></span></span> − 1</div>
+
+            <p><strong>DPP (дисконтированный срок окупаемости)</strong> — год, в котором накопленный <em>дисконтированный</em> поток становится ≥ 0. Мера ликвидности/риска, а не стоимости. Игнорирует всё, что после окупаемости.</p>
+
+            <p><strong>PI (индекс прибыльности)</strong> — приведённая стоимость притоков на единицу вложений.</p>
+            <div class="formula">PI = <span class="frac"><span class="num">PV(притоки, t≥1)</span><span class="den">|CF<sub>0</sub>|</span></span> = 1 + <span class="frac"><span class="num">NPV</span><span class="den">|CF<sub>0</sub>|</span></span></div>
+            <p>Полезен при ограничении капитала: ранжируем проекты по PI, а не по абсолютной NPV.</p>
+          `,
+          practice: `
+            <p><strong>Где считают.</strong> Excel (<code class="inl">=ЧПС()/NPV</code>, <code class="inl">=ВСД()/IRR</code>, <code class="inl">=МВСД()/MIRR</code>), но осторожно: функция <code class="inl">NPV()</code> в Excel дисконтирует <em>первый</em> аргумент как год 1, поэтому <code class="inl">CF<sub>0</sub></code> прибавляют отдельно.</p>
+            <ul>
+              <li><strong>Конфликт NPV vs IRR.</strong> При выборе одного из взаимоисключающих проектов разного масштаба/тайминга IRR может «победить» проект с меньшей NPV. Деньги приносит NPV — при конфликте выигрывает она.</li>
+              <li><strong>Множественные IRR.</strong> Если знак потока меняется больше одного раза (например, крупный вывод из эксплуатации в конце), уравнение может иметь несколько корней. Тогда IRR бессмысленна — переходим на MIRR или прямо на NPV.</li>
+              <li><strong>Реинвестирование.</strong> IRR неявно предполагает реинвестирование промежуточных потоков под саму IRR — для проекта с IRR 60% это фантастика. MIRR задаёт реалистичную ставку реинвеста.</li>
+              <li><strong>Типичные значения.</strong> Барьерная ставка обычно = WACC или WACC + премия за риск проекта; PI &gt; 1 ⇔ NPV &gt; 0; DPP всегда длиннее простого срока окупаемости.</li>
+            </ul>
+          `,
+          bank: `
+            <p>В инвест- и кредитном комитете NPV/IRR — это <strong>фильтр «да/нет»</strong>, а не украшение презентации.</p>
+            <ul>
+              <li><strong>Hurdle rate (пороговая ставка).</strong> У банка/фонда есть заранее утверждённая минимальная доходность — как правило, стоимость капитала плюс надбавка за класс риска сделки. Проект с <code class="inl">IRR</code> ниже hurdle отсекается на скрининге и до комитета не доходит.</li>
+              <li><strong>Стресс на ставку.</strong> Аналитик показывает не одну IRR, а её поведение при росте ставки дисконтирования на 2–3 п.п. — комитет хочет видеть запас над барьером.</li>
+              <li><strong>Нестандартные потоки.</strong> В проектном финансировании (концессии, недропользование с рекультивацией в конце) поток меняет знак несколько раз, и аналитик сознательно уходит от IRR к MIRR/NPV — иначе «две доходности» в меморандуме вызовут вопросы у риск-комитета.</li>
+              <li><strong>Лимиты на срок.</strong> DPP сопоставляют со сроком кредита/фонда: если дисконтированная окупаемость выходит за горизонт финансирования, сделка не проходит по ликвидности, даже при положительной NPV.</li>
+            </ul>
+          `,
+          widget: "cashflow",
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `Проект с потоком <span class="num-inline">CF = [−1000, 500, 500, 500]</span> и ставкой дисконтирования <span class="num-inline">10%</span>. Чему равна NPV? (округлите до целых)`,
+              answer: 243,
+              tolerance: 4,
+              unit: "ден. ед.",
+              explanation: "500/1,1 + 500/1,21 + 500/1,331 = 454,5 + 413,2 + 375,7 = 1243,4; минус вложения 1000 → NPV ≈ 243. Положительна, значит IRR > 10%."
+            },
+            {
+              type: "choice",
+              prompt: "У проекта поток меняет знак дважды: сначала отток, потом притоки, а в последний год — крупный отток на рекультивацию. Что корректнее использовать?",
+              options: [
+                { text: "MIRR или NPV — у IRR здесь возможны несколько корней", correct: true },
+                { text: "IRR — она всегда единственна", correct: false },
+                { text: "DPP — он не зависит от знаков потока", correct: false },
+                { text: "PI — он снимает проблему множественности корней", correct: false }
+              ],
+              explanation: "Более одной смены знака ⇒ у уравнения NPV = 0 может быть несколько решений, и IRR перестаёт быть однозначной. MIRR даёт единственную ставку, а NPV решает вопрос напрямую."
+            }
+          ]
+        },
+
+        /* ---------- 1.2 ---------- */
+        {
+          id: "s1-2",
+          num: "1.2",
+          title: "Ставка дисконтирования: WACC, CAPM, build-up",
+          theory: `
+            <p>Ставка дисконтирования отражает <strong>альтернативную стоимость капитала с поправкой на риск</strong>. Для оценки бизнеса/проекта на уровне всей фирмы используют WACC.</p>
+
+            <p><strong>WACC (средневзвешенная стоимость капитала)</strong> — взвешенная по рыночным долям стоимость собственного и заёмного капитала; проценты по долгу дают налоговый щит.</p>
+            <div class="formula">WACC = <span class="frac"><span class="num">E</span><span class="den">V</span></span>·R<sub>e</sub> + <span class="frac"><span class="num">D</span><span class="den">V</span></span>·R<sub>d</sub>·(1 − T)</div>
+            <p>где <span class="var">E</span> — собственный капитал, <span class="var">D</span> — долг, <span class="var">V = E + D</span>, <span class="var">T</span> — ставка налога на прибыль. Веса берут по <em>рыночной</em>, а не балансовой стоимости.</p>
+
+            <p><strong>CAPM</strong> задаёт стоимость собственного капитала <span class="var">R<sub>e</sub></span> через систематический риск (бету):</p>
+            <div class="formula">R<sub>e</sub> = R<sub>f</sub> + β·(R<sub>m</sub> − R<sub>f</sub>)</div>
+            <p><span class="var">R<sub>f</sub></span> — безрисковая ставка (доходность гособлигаций), <span class="var">β</span> — чувствительность к рынку, <span class="var">(R<sub>m</sub> − R<sub>f</sub>)</span> — рыночная премия за риск (ERP). Бету компаний-аналогов «разлевериджуют» и «релевериджуют» под целевую структуру капитала (формула Хамады).</p>
+
+            <p><strong>Build-up method</strong> применяют, когда беты нет (непубличная компания, ранняя стадия): стоимость капитала собирают сложением премий.</p>
+            <div class="formula">R<sub>e</sub> = R<sub>f</sub> + ERP + размерная премия + страновой риск + специфический риск</div>
+          `,
+          practice: `
+            <p><strong>Как тянут ставку под сделку.</strong></p>
+            <ul>
+              <li><strong>R<sub>f</sub></strong> — доходность длинных ОФЗ (для РФ) или Treasuries (для валютной модели), срочность должна совпадать с горизонтом модели.</li>
+              <li><strong>ERP</strong> — берут из данных Дамодарана (implied ERP) или исторических премий; для РФ добавляют страновую премию (country risk premium) через спред суверенных облигаций.</li>
+              <li><strong>β</strong> — редко «сырую» по одной компании; чаще медиану по группе аналогов, unlevered → relevered под целевой <code class="inl">D/E</code>.</li>
+              <li><strong>Подвохи:</strong> смешение валют (номинальная рублёвая ставка ↔ рублёвые потоки; долларовая ставка ↔ долларовые потоки), балансовые веса вместо рыночных, использование текущего высокого долга вместо целевой структуры.</li>
+              <li><strong>Типичные ориентиры:</strong> зрелая публичная компания в РФ — WACC условно двузначный; чем раньше стадия и выше страновой/специфический риск, тем ставка выше (для стартапов эффективная ставка может быть 30–60%+, см. блок 2.2).</li>
+            </ul>
+          `,
+          bank: `
+            <p>В deal team ставка — это не «одна цифра из учебника», а <strong>защищаемое перед комитетом допущение</strong>.</p>
+            <ul>
+              <li><strong>Персонализация под сделку.</strong> Аналитик собирает WACC конкретно под объект: подтягивает бету по свежей группе сопоставимых, фиксирует целевую структуру капитала (а не текущую, если сделка её меняет — LBO, докапитализация), добавляет страновую и, при необходимости, специфическую премию.</li>
+              <li><strong>WACC как рычаг переговоров.</strong> Небольшое движение ставки сильно двигает стоимость (см. 1.3), поэтому в питч-материалах WACC всегда даётся диапазоном, а итоговая оценка — «коридором».</li>
+              <li><strong>Единая методичка.</strong> В крупных инвест-подразделениях есть внутренний стандарт по R<sub>f</sub>, ERP и премиям, чтобы разные сделки были сопоставимы и комитет доверял входным данным.</li>
+              <li><strong>Для непубличных/ранних объектов</strong> команда переходит на build-up: систематически обосновывает каждую надбавку — это удобно защищать, потому что видно, из чего складывается требуемая доходность.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `CAPM: безрисковая ставка <span class="num-inline">R<sub>f</sub> = 8%</span>, бета <span class="num-inline">β = 1,2</span>, рыночная премия <span class="num-inline">ERP = 6%</span>. Чему равна стоимость собственного капитала R<sub>e</sub>? (в %)`,
+              answer: 15.2,
+              tolerance: 0.15,
+              unit: "%",
+              explanation: "R_e = 8% + 1,2 × 6% = 8% + 7,2% = 15,2%."
+            },
+            {
+              type: "numeric",
+              prompt: `WACC: <span class="num-inline">E = 600</span>, <span class="num-inline">D = 400</span>, <span class="num-inline">R<sub>e</sub> = 15%</span>, <span class="num-inline">R<sub>d</sub> = 10%</span>, налог <span class="num-inline">T = 20%</span>. Чему равен WACC? (в %)`,
+              answer: 12.2,
+              tolerance: 0.15,
+              unit: "%",
+              explanation: "V = 1000. WACC = 0,6·15% + 0,4·10%·(1−0,2) = 9,0% + 3,2% = 12,2%. Долг «дешевле» из-за налогового щита."
+            }
+          ]
+        },
+
+        /* ---------- 1.3 ---------- */
+        {
+          id: "s1-3",
+          num: "1.3",
+          title: "DCF-модель: от выручки к equity value",
+          theory: `
+            <p>DCF оценивает бизнес как приведённую стоимость его будущих <strong>свободных денежных потоков</strong>. Каноническая FCFF-версия (поток на всю фирму) дисконтируется по WACC.</p>
+            <div class="formula">FCFF = EBIT·(1 − T) + D&amp;A − CapEx − ΔNWC</div>
+            <p>Логика цепочки: выручка → EBIT (через операционную маржу) → NOPAT = EBIT·(1−T) → прибавляем неденежную амортизацию → вычитаем капвложения и прирост оборотного капитала.</p>
+
+            <p><strong>Терминальная стоимость (TV)</strong> — стоимость всех потоков за пределами явного прогноза (обычно 60–80% всей EV, поэтому к ней особое внимание). Два метода:</p>
+            <div class="formula">TV<sub>Гордон</sub> = <span class="frac"><span class="num">FCFF<sub>n</sub>·(1 + g)</span><span class="den">WACC − g</span></span></div>
+            <div class="formula">TV<sub>мультипликатор</sub> = EBITDA<sub>n</sub> × (EV/EBITDA)<sub>exit</sub></div>
+            <p>где <span class="var">g</span> — темп роста «в бесконечности» (не выше долгосрочного роста экономики). Оба TV затем дисконтируются к сегодняшнему дню.</p>
+
+            <p><strong>От EV к equity:</strong></p>
+            <div class="formula">EV = Σ <span class="frac"><span class="num">FCFF<sub>t</sub></span><span class="den">(1+WACC)<sup>t</sup></span></span> + <span class="frac"><span class="num">TV</span><span class="den">(1+WACC)<sup>n</sup></span></span>;&nbsp;&nbsp; Equity = EV − Чистый долг</div>
+            <p>Цена акции = Equity / число акций. Чистый долг = долг − денежные средства (+ миноритарии, пенсионные обязательства и пр. при необходимости).</p>
+
+            <p><strong>Чувствительность и сценарии.</strong> Итог DCF крайне чувствителен к WACC и g: их варьируют в таблице «два входа × выход» и строят сценарии (база / оптимистичный / пессимистичный) вместо одной точечной цифры.</p>
+          `,
+          practice: `
+            <p>Соберите модель по шагам ниже (виджет считает FCFF, оба TV, EV и equity в реальном времени). Разверните пояснения на каждом шаге.</p>
+            <details class="expl"><summary>Шаг 1. Выручка и её рост</summary><div class="expl-body">Прогноз выручки — самое спорное допущение. Драйверы (объём × цена, число клиентов × ARPU) важнее «процента роста с потолка». Темп роста обычно затухает к терминальному g.</div></details>
+            <details class="expl"><summary>Шаг 2. Операционная маржа → EBIT</summary><div class="expl-body">Маржа EBIT задаёт операционную прибыль. Проверяйте на реалистичность против отрасли: устойчивая маржа выше средней по сектору требует объяснения (моат).</div></details>
+            <details class="expl"><summary>Шаг 3. Налог → NOPAT</summary><div class="expl-body">NOPAT = EBIT·(1−T). Используется эффективная, а не номинальная ставка, если они устойчиво расходятся.</div></details>
+            <details class="expl"><summary>Шаг 4. D&amp;A, CapEx, ΔNWC → FCFF</summary><div class="expl-body">Амортизация возвращается (неденежная), капвложения и прирост оборотного капитала — вычитаются. В зрелом состоянии CapEx ≈ D&amp;A. Быстрорастущий бизнес «съедает» кэш через ΔNWC.</div></details>
+            <details class="expl"><summary>Шаг 5. Терминальная стоимость (2 метода)</summary><div class="expl-body">Метод Гордона чувствителен к (WACC − g): при их сближении TV «взрывается». Exit-мультипликатор привязывает TV к рыночным comps. Хорошая практика — считать обоими и сверять.</div></details>
+            <details class="expl"><summary>Шаг 6. Дисконтирование → EV → Equity</summary><div class="expl-body">Дисконтируем каждый FCFF и TV по WACC, суммируем в EV, вычитаем чистый долг → equity value, делим на число акций → цена.</div></details>
+            <p><strong>Главные подвохи:</strong> TV, «съедающая» всю оценку; g ≥ WACC; несогласованность валют ставки и потоков; двойной учёт (например, лизинг и в потоке, и в долге).</p>
+          `,
+          bank: `
+            <p>DCF — «рабочая лошадь» deal team, но в комитет идёт не сама модель, а <strong>её устойчивость</strong>.</p>
+            <ul>
+              <li><strong>Разделение труда.</strong> Джуниор строит и «вылизывает» модель (формулы, связки, отсутствие хардкода), сеньор проверяет допущения и защищает их перед комитетом. Аккуратность модели — прямая репутация аналитика.</li>
+              <li><strong>Sensitivity-таблицы в питче.</strong> Ключевой слайд для комитета — матрица стоимости при разных WACC × g (или WACC × exit-мультипликатор). Комитет смотрит не на одну цифру, а на диапазон и на то, при каких допущениях сделка перестаёт быть привлекательной.</li>
+              <li><strong>«Football field».</strong> DCF ставят рядом с оценкой по мультипликаторам и по прецедентным сделкам — если DCF резко выбивается, это красный флаг к допущениям, а не «правильная» цифра.</li>
+              <li><strong>Кросс-чек TV.</strong> Долю терминальной стоимости в EV специально показывают: если &gt;80%, комитет справедливо не доверяет прогнозу и просит либо удлинить явный период, либо пересмотреть g.</li>
+            </ul>
+          `,
+          widget: "dcf",
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `Метод Гордона: FCFF последнего прогнозного года <span class="num-inline">FCFF<sub>n</sub> = 120</span>, темп роста <span class="num-inline">g = 3%</span>, <span class="num-inline">WACC = 11%</span>. Чему равна терминальная стоимость на конец года n? (округлите до целых)`,
+              answer: 1545,
+              tolerance: 15,
+              unit: "ден. ед.",
+              explanation: "TV = 120 × (1 + 0,03) / (0,11 − 0,03) = 123,6 / 0,08 = 1545. Обратите внимание: TV чувствительна к знаменателю (WACC − g)."
+            },
+            {
+              type: "choice",
+              prompt: "Терминальная стоимость составила 88% enterprise value. Что это чаще всего означает?",
+              options: [
+                { text: "Модель почти целиком опирается на допущения о «бесконечности» — прогноз слабый, нужен пересмотр g или удлинение явного периода", correct: true },
+                { text: "Это норма и признак качественной модели", correct: false },
+                { text: "Значит WACC занижен и его надо повысить до устранения проблемы", correct: false },
+                { text: "TV не влияет на итог, долей можно пренебречь", correct: false }
+              ],
+              explanation: "Доля TV в 60–80% типична, но 88%+ означает, что оценка держится на терминальных допущениях, а не на прогнозируемых потоках. Комитет такому DCF не доверяет."
+            }
+          ]
+        },
+
+        /* ---------- 1.4 ---------- */
+        {
+          id: "s1-4",
+          num: "1.4",
+          title: "Мультипликаторы: EV/EBITDA, EV/Sales, P/E — когда какой",
+          theory: `
+            <p>Мультипликаторы — <strong>относительная оценка</strong>: стоимость компании через то, как рынок оценивает сопоставимые. Быстро, но зависит от качества выборки аналогов.</p>
+            <p>Ключевое различие — <em>какой капитал в числителе</em>:</p>
+            <ul>
+              <li><strong>EV-мультипликаторы</strong> (EV/EBITDA, EV/Sales, EV/EBIT) — на весь бизнес (до структуры капитала). Знаменатель — доналоговый, «до-процентный» показатель. Сопоставимы между компаниями с разным долгом.</li>
+              <li><strong>Equity-мультипликаторы</strong> (P/E, P/B) — на акционерный капитал (после процентов и налогов). Чувствительны к левериджу и разовым статьям.</li>
+            </ul>
+            <div class="formula">EV = Рыночная капитализация + Чистый долг + Миноритарии − Ассоциированные</div>
+
+            <table class="mini-table">
+              <tr><th>Мультипликатор</th><th>Когда уместен</th><th>Когда ломается</th></tr>
+              <tr><td>EV/EBITDA</td><td>Зрелые компании, сравнение при разном долге и амортизации</td><td>Тяжёлые CapEx-бизнесы (EBITDA завышает кэш)</td></tr>
+              <tr><td>EV/Sales</td><td>Убыточные / ранние компании, где EBITDA и прибыль отрицательны</td><td>Игнорирует рентабельность — 1₽ выручки не равен 1₽</td></tr>
+              <tr><td>P/E</td><td>Стабильно прибыльные компании со сравнимой структурой капитала</td><td>Убытки, разный леверидж, разовые статьи</td></tr>
+            </table>
+          `,
+          practice: `
+            <p><strong>Как выбирают мультипликатор.</strong> Идём сверху вниз: есть устойчивая чистая прибыль и похожий леверидж → P/E; прибыль есть, но леверидж/амортизация разные → EV/EBITDA; прибыли/EBITDA нет (стартап, растущий убыточный бизнес) → EV/Sales (единственный, который «работает» на минусовой прибыли).</p>
+            <ul>
+              <li><strong>Согласованность числителя и знаменателя.</strong> EV — только с доналоговыми/до-процентными метриками (EBITDA, EBIT, Sales); цена акции (P) — только с посленалоговыми на акционеров (EPS, book value). Смешение «EV/Net income» — грубая ошибка.</li>
+              <li><strong>Нормализация.</strong> Из EBITDA/прибыли убирают разовые статьи (списания, продажу активов), приводят к сопоставимому виду (forward vs trailing).</li>
+              <li><strong>Подвох убыточного стартапа:</strong> P/E не определён (прибыль &lt; 0), EV/EBITDA бессмыслен (EBITDA &lt; 0) — остаётся EV/Sales, но его нужно поправлять на ожидаемую маржу, иначе сравниваете высокомаржинальный SaaS с низкомаржинальным ритейлом.</li>
+              <li><strong>Типичные диапазоны</strong> сильно зависят от сектора и цикла — на интервью важнее логика выбора, чем «запомненные» числа.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Мультипликаторы в банке живут в виде <strong>comps-таблицы</strong> — набора сопоставимых компаний, который аналитик собирает и защищает.</p>
+            <ul>
+              <li><strong>Сборка comps.</strong> Аналитик отбирает 5–10 сопоставимых по сектору, размеру, географии и модели бизнеса, тянет их EV, EBITDA, Sales, прибыль (из отчётности и рыночных данных), считает мультипликаторы и берёт медиану/квартили (не среднее — оно чувствительно к выбросам).</li>
+              <li><strong>Trading comps vs transaction comps.</strong> Первые — по текущим рыночным ценам публичных аналогов; вторые — по мультипликаторам недавних <em>сделок</em> M&A (в них зашита премия за контроль). В комитет обычно идут оба среза.</li>
+              <li><strong>Роль в «football field».</strong> Диапазон из comps — одна из полос в итоговом графике оценки рядом с DCF. Если объект оценивается заметно дороже медианы аналогов, это повод для вопросов due diligence.</li>
+              <li><strong>Быстрый сэнити-чек.</strong> До всякого DCF аналитик прикидывает стоимость «на салфетке»: EBITDA × отраслевой мультипликатор − чистый долг = грубая equity value. Это первый фильтр, стоит ли вообще углубляться в сделку.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `Компания: <span class="num-inline">EBITDA = 200</span>, медианный <span class="num-inline">EV/EBITDA</span> аналогов <span class="num-inline">= 6×</span>, чистый долг <span class="num-inline">= 300</span>. Оцените equity value.`,
+              answer: 900,
+              tolerance: 5,
+              unit: "ден. ед.",
+              explanation: "EV = 200 × 6 = 1200. Equity = EV − Чистый долг = 1200 − 300 = 900."
+            },
+            {
+              type: "choice",
+              prompt: "Растущий SaaS-стартап пока убыточен (отрицательные EBITDA и чистая прибыль). Какой мультипликатор применим для быстрой оценки?",
+              options: [
+                { text: "EV/Sales — единственный, что работает при отрицательной прибыли (с поправкой на ожидаемую маржу)", correct: true },
+                { text: "P/E — просто возьмём прогнозную прибыль будущего года", correct: false },
+                { text: "EV/EBITDA — подставим модуль отрицательной EBITDA", correct: false },
+                { text: "P/B — балансовая стоимость всегда информативна для SaaS", correct: false }
+              ],
+              explanation: "При EBITDA < 0 и прибыли < 0 знаменатели P/E и EV/EBITDA теряют смысл. EV/Sales определён на положительной выручке; но его нужно корректировать на будущую рентабельность."
+            }
+          ]
+        }
+      ]
+    },
+
+    /* =====================================================================
+       БЛОК 2 — СПЕЦИФИКА ИННОВАЦИЙ И РАННЕГО ФИНАНСИРОВАНИЯ
+       ===================================================================== */
+    {
+      id: "b2",
+      num: 2,
+      title: "Специфика инноваций и раннего финансирования",
+      weight: "≈25% объёма",
+      desc: "Почему классическая оценка ломается на ранних стадиях и чем её заменяют: TRL, венчурные методы, cap table, unit-экономика и оценка рынка.",
+      subtopics: [
+
+        /* ---------- 2.1 ---------- */
+        {
+          id: "s2-1",
+          num: "2.1",
+          title: "TRL 1–9: уровень готовности → тип финансирования",
+          theory: `
+            <p><strong>TRL (Technology Readiness Level)</strong> — шкала зрелости технологии 1–9 (исходно NASA, закреплена в ГОСТ Р 58048 для РФ). Чем выше TRL, тем меньше технологический риск и тем «дешевле» деньги, которые готов дать инвестор.</p>
+            <table class="mini-table">
+              <tr><th>TRL</th><th>Что готово</th><th>Типичное финансирование</th></tr>
+              <tr><td>1–2</td><td>Идея, базовые принципы, концепция</td><td>Гранты на науку, институты развития, own funds</td></tr>
+              <tr><td>3–4</td><td>Proof-of-concept, лабораторный макет</td><td>Гранты (ФСИ «Умник/Старт»), ангелы, seed</td></tr>
+              <tr><td>5–6</td><td>Прототип в релевантной среде, пилот</td><td>Seed / раунд A, гранты «Развитие», софт-займы</td></tr>
+              <tr><td>7–8</td><td>Демонстрация в реальных условиях, предсерийный образец</td><td>Венчур A/B, ФРП (льготные займы), стратег</td></tr>
+              <tr><td>9</td><td>Серийный продукт на рынке</td><td>Раунды роста, банковский долг, IPO/M&A</td></tr>
+            </table>
+            <p>Логика связки: на ранних TRL доминирует <strong>технологический риск</strong> → безвозвратные/льготные деньги (гранты) и рисковый капитал; по мере роста TRL риск смещается к рыночному и масштабированию → появляются возвратные инструменты (займы, банковский долг).</p>
+          `,
+          practice: `
+            <ul>
+              <li><strong>TRL — язык господдержки.</strong> Российские институты развития прямо привязывают продукты к TRL: наука и ранние стадии — гранты, средние — льготные займы, поздние — гарантии и долговое финансирование.</li>
+              <li><strong>«Долина смерти».</strong> Провал между TRL 4–6: технология уже не наука, но ещё не продукт; классического венчура мало, банков ещё нет. Здесь ключевую роль играют институты развития и грантовые программы.</li>
+              <li><strong>Подвох на интервью:</strong> не путайте TRL (готовность технологии) со стадией <em>компании/раунда</em> (seed/A/B) — они коррелируют, но это разные оси. Можно иметь высокий TRL и при этом seed по бизнесу.</li>
+              <li><strong>MRL/IRL.</strong> Рядом существуют шкалы производственной (MRL) и рыночной (IRL) готовности — инвестор смотрит их вместе с TRL, чтобы не купить «отличную технологию без рынка».</li>
+            </ul>
+          `,
+          bank: `
+            <p>Банк с инновационным/венчурным направлением или центром инноваций использует TRL как <strong>первичный риск-фильтр</strong> заявки.</p>
+            <ul>
+              <li><strong>Матчинг инструмента под стадию.</strong> Аналитик по TRL сразу понимает, какой продукт банка/группы уместен: для TRL 3–5 — не кредит, а грантовое соинвестирование/венчурный тикет; для TRL 8–9 — проектный или оборотный кредит. Предлагать долг проекту на TRL 3 бессмысленно — нечем обслуживать.</li>
+              <li><strong>Синдикация с институтами развития.</strong> Банк часто входит в проект <em>вместе</em> с грантом ФСИ/займом ФРП: госденьги закрывают ранний технологический риск, банк подключается ближе к TRL 7–9. Аналитик оценивает, как «стыкуются» эти источники в структуре сделки.</li>
+              <li><strong>Скоринг стартапа.</strong> В центре инноваций TRL — одно из полей карточки проекта наряду с командой, рынком и unit-экономикой; по нему принимается решение о питч-сессии/акселераторе.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "choice",
+              prompt: "Проект на TRL 3 (proof-of-concept в лаборатории, продукта и выручки ещё нет). Какой инструмент финансирования наиболее органичен?",
+              options: [
+                { text: "Грант / безвозвратное финансирование (напр. ФСИ) — на раннем TRL доминирует технологический риск", correct: true },
+                { text: "Классический банковский кредит под залог будущей выручки", correct: false },
+                { text: "Раунд роста (Series C) от крупного венчурного фонда", correct: false },
+                { text: "Выпуск облигаций для финансирования масштабирования", correct: false }
+              ],
+              explanation: "На TRL 3 нет ни продукта, ни денежного потока для обслуживания долга. Уместны безвозвратные/грантовые деньги и рисковый капитал, а не возвратные инструменты."
+            }
+          ]
+        },
+
+        /* ---------- 2.2 ---------- */
+        {
+          id: "s2-2",
+          num: "2.2",
+          title: "Стадии проекта и почему DCF ломается на seed",
+          theory: `
+            <p>На seed-стадии у DCF отказывают все входы: нет истории выручки, потоки первых лет отрицательны, а <strong>терминальная стоимость</strong> (которая и так 60–80% оценки) становится чистой фантазией. Плюс дисконтировать нужно по ставке 40–70%, где ошибка в 5 п.п. кардинально меняет ответ. Поэтому используют специальные методы.</p>
+
+            <p><strong>Venture Capital Method.</strong> Оценка «с конца»: прогнозируем стоимость на выходе и делим на требуемую доходность фонда.</p>
+            <div class="formula">Post-money = <span class="frac"><span class="num">Стоимость на выходе</span><span class="den">Требуемый возврат (×)</span></span>;&nbsp;&nbsp; Доля = <span class="frac"><span class="num">Инвестиция</span><span class="den">Post-money</span></span></div>
+
+            <p><strong>Метод Беркуса (Berkus).</strong> Дооценочный, для допродуктовых стартапов: до пяти ключевых факторов риска (идея, прототип, команда, стратегические связи, продажи), каждый добавляет фиксированную сумму к оценке. Даёт «потолок» pre-money без выручки.</p>
+
+            <p><strong>Scorecard (метод Пейна).</strong> Берут медианную pre-money оценку сопоставимых сделок в регионе/секторе и корректируют весами по факторам: команда, размер рынка, продукт, конкуренция, каналы и т.д.</p>
+
+            <p>Все три — не «истина», а способ <strong>договориться о цене</strong> при отсутствии потоков. Реальная оценка на раннем раунде — результат переговоров и спроса на сделку, а не формулы.</p>
+          `,
+          practice: `
+            <ul>
+              <li><strong>Почему высокая ставка убивает DCF.</strong> При r = 50% поток 5-го года делится на 1,5⁵ ≈ 7,6 — модель почти обнуляет всё будущее, а именно там вся стоимость стартапа. Точечная цифра теряет смысл.</li>
+              <li><strong>VC-метод на практике.</strong> Фонд хочет ×10 на горизонте, ожидает exit 100 млн → сегодняшняя post-money ≈ 10 млн; при инвестиции 2 млн доля ≈ 20%. Дальше закладывают будущее разводнение (см. 2.3).</li>
+              <li><strong>Berkus/Scorecard</strong> уместны на pre-seed/seed; на раунде A и позже возвращаются к комбинации мультипликаторов (EV/Sales, ARR-мультипликаторы) и, частично, к DCF.</li>
+              <li><strong>Подвох:</strong> не выдавать точность там, где её нет. На интервью сильный ответ — «на seed я не строю точечный DCF; я показываю диапазон через VC-метод и сверяю с comps по раундам».</li>
+            </ul>
+          `,
+          bank: `
+            <p>Венчурное подразделение банка / корпоративный венчур оценивает ранние сделки <strong>не через DCF, а через exit-логику</strong>.</p>
+            <ul>
+              <li><strong>Возврат «с конца».</strong> Инвест-менеджер строит сценарий выхода (M&A стратегом, следующий раунд, редко IPO), прикидывает exit-value по мультипликаторам сектора и обратным счётом получает допустимую сегодняшнюю оценку под целевой IRR/MOIC фонда.</li>
+              <li><strong>Портфельная, а не точечная логика.</strong> Комитет понимает, что большинство ранних тикетов спишутся, а вернёт немногое; поэтому требуемый возврат по каждой сделке высокий (×10 и выше), а решение — про портфель, а не про одну «точную» оценку.</li>
+              <li><strong>DCF как проверка, а не основа.</strong> Если команда всё же приносит DCF по seed-проекту, риск-функция относится к нему скептически и просит показать чувствительность к ставке и терминальным допущениям — обычно это обнажает хрупкость модели.</li>
+              <li><strong>Term sheet важнее оценки.</strong> На ранней стадии банк защищается не цифрой pre-money, а условиями (liquidation preference, anti-dilution, пороги) — см. 2.3.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `Venture Method: фонд ожидает стоимость компании на выходе <span class="num-inline">100 млн</span> и требует возврат <span class="num-inline">×10</span>. Какова обоснованная post-money оценка сегодня? (в млн)`,
+              answer: 10,
+              tolerance: 0.1,
+              unit: "млн",
+              explanation: "Post-money = 100 / 10 = 10 млн. При инвестиции, скажем, 2 млн доля фонда = 2/10 = 20% (без учёта будущего разводнения)."
+            },
+            {
+              type: "choice",
+              prompt: "Найдите главную причину, по которой прямой DCF плохо работает для seed-стартапа.",
+              options: [
+                { text: "Нет надёжных потоков и истории, а высокая ставка дисконта делает оценку сверхчувствительной к терминальным допущениям", correct: true },
+                { text: "DCF запрещено применять к технологическим компаниям регламентом", correct: false },
+                { text: "У стартапов не бывает свободного денежного потока в принципе", correct: false },
+                { text: "WACC для стартапа всегда равен безрисковой ставке", correct: false }
+              ],
+              explanation: "Проблема не в «запрете», а в качестве входов: потоков нет, TV доминирует и держится на догадках, а ставка 40–70% превращает точечную оценку в шум. Поэтому переходят к VC-методу/Berkus/scorecard."
+            }
+          ]
+        },
+
+        /* ---------- 2.3 ---------- */
+        {
+          id: "s2-3",
+          num: "2.3",
+          title: "Cap table и разводнение: pre/post-money, liquidation preference",
+          theory: `
+            <p><strong>Cap table</strong> — таблица владения: кто, сколько долей/акций и опционов держит. На каждом раунде она пересчитывается.</p>
+            <div class="formula">Post-money = Pre-money + Инвестиция;&nbsp;&nbsp; Доля инвестора = <span class="frac"><span class="num">Инвестиция</span><span class="den">Post-money</span></span></div>
+            <p><strong>Разводнение (dilution).</strong> Новые акции уменьшают долю прежних владельцев (в %), но не обязательно их стоимость: при «up-round» пирог растёт быстрее, чем режется доля. Опционный пул (ESOP) обычно создают <em>до</em> раунда, разводняя основателей, а не нового инвестора.</p>
+
+            <p><strong>Liquidation preference</strong> — приоритет выплат при выходе/ликвидации. Ключевой пункт term sheet:</p>
+            <ul>
+              <li><strong>1× non-participating</strong> (рыночный стандарт): инвестор получает <em>максимум</em> из (а) своих вложений ×1 и (б) доли pro-rata. Не «и то, и другое».</li>
+              <li><strong>Participating («double dip»)</strong>: сначала возвращает вложенное, <em>затем</em> ещё участвует pro-rata в остатке — забирает больше, хуже для основателей.</li>
+              <li><strong>Множители &gt;1×</strong> (2×, 3×) — агрессивно, встречается в «спасательных» раундах.</li>
+            </ul>
+            <p>Преференции особенно важны при «плохом» выходе: при продаже ниже ожиданий инвестор с 1× preference может забрать почти всё, а основатели — почти ничего (waterfall).</p>
+          `,
+          practice: `
+            <ul>
+              <li><strong>Считайте разводнение вперёд.</strong> Фонд, входящий на 20%, знает, что раунды A/B/C размоют его до однозначных процентов, поэтому либо закладывает это в требуемый возврат, либо выторговывает pro-rata права (участвовать в будущих раундах, сохраняя долю).</li>
+              <li><strong>ESOP-подвох.</strong> «Pre-money включает 10% опционный пул» означает, что пул создаётся за счёт основателей до денег инвестора — это скрытое удорожание сделки для фаундеров. Всегда уточняйте, до или после денег заводится пул.</li>
+              <li><strong>Preference-подвох.</strong> Высокая номинальная pre-money оценка с participating 2× может быть <em>хуже</em> для основателя, чем меньшая оценка с чистым 1× non-participating. «Цена» и «условия» — разные вещи.</li>
+              <li><strong>Waterfall.</strong> При выходе выплаты идут по старшинству: сначала долг, затем преференции инвесторов (обычно last-in-first-out по раундам), затем common. Основатели — в самом низу.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Инвест-подразделение банка защищает вложение <strong>структурой сделки, а не только оценкой</strong>.</p>
+            <ul>
+              <li><strong>Моделирование cap table.</strong> Аналитик строит таблицу владения с прогоном будущих раундов и опционного пула, чтобы увидеть «выходную» долю банка после разводнения — именно она, а не сегодняшний процент, определяет возврат.</li>
+              <li><strong>Waterfall при разных сценариях выхода.</strong> Команда считает, сколько банк получит при продаже дёшево / по плану / дорого, с учётом своей liquidation preference. При «плохом» выходе 1× preference часто спасает основную сумму — это ключевой аргумент риск-комитету.</li>
+              <li><strong>Согласование term sheet.</strong> Anti-dilution (защита от down-round), pro-rata, преференции, вето по ключевым решениям — это инструменты, которыми инвест-команда управляет риском ранней сделки вместо привычного залога.</li>
+              <li><strong>Мост к due diligence.</strong> Перед подписанием проверяют «чистоту» cap table: нет ли неучтённых опционов, конвертируемых займов (SAFE/convertible notes), устных договорённостей — «грязная» таблица владения способна обнулить экономику сделки.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `Pre-money оценка <span class="num-inline">8 млн</span>, инвестор вкладывает <span class="num-inline">2 млн</span>. Какую долю (в %) он получает сразу после раунда?`,
+              answer: 20,
+              tolerance: 0.3,
+              unit: "%",
+              explanation: "Post-money = 8 + 2 = 10 млн. Доля = 2 / 10 = 20%. Основатели «разводнились» с 100% до 80%."
+            },
+            {
+              type: "choice",
+              prompt: "Компанию продают за 30 млн. Инвестор вложил 10 млн с 1× non-participating preference и владеет 25%. Сколько он получит?",
+              options: [
+                { text: "10 млн — берёт максимум из (preference 10 млн) и (25% × 30 = 7,5 млн); 10 > 7,5", correct: true },
+                { text: "7,5 млн — просто его доля 25% от 30 млн", correct: false },
+                { text: "17,5 млн — preference 10 плюс 25% от остатка (double dip)", correct: false },
+                { text: "30 млн — забирает всё по преференции", correct: false }
+              ],
+              explanation: "Non-participating: инвестор выбирает большее из preference (10) и pro-rata (7,5), но НЕ суммирует. 10 > 7,5 → берёт 10 млн. Это и есть смысл 1× non-participating при «среднем» выходе."
+            }
+          ]
+        },
+
+        /* ---------- 2.4 ---------- */
+        {
+          id: "s2-4",
+          num: "2.4",
+          title: "Unit-экономика: LTV, CAC, LTV/CAC, ARPU, churn, burn/runway",
+          theory: `
+            <p>Unit-экономика проверяет, зарабатывает ли бизнес на <strong>одном клиенте</strong> раньше, чем масштабируется. Для раннего проекта это заменяет прибыль как сигнал жизнеспособности.</p>
+            <div class="formula">Срок жизни клиента = <span class="frac"><span class="num">1</span><span class="den">churn (за период)</span></span>;&nbsp;&nbsp; LTV = ARPU × Валовая маржа × Срок жизни</div>
+            <ul>
+              <li><strong>ARPU</strong> — средняя выручка на пользователя за период.</li>
+              <li><strong>Churn</strong> — отток (доля клиентов/выручки, теряемая за период); обратная величина — срок жизни клиента.</li>
+              <li><strong>CAC</strong> — стоимость привлечения клиента (маркетинг + продажи / число привлечённых).</li>
+              <li><strong>LTV</strong> — маржинальная (не выручка!) пожизненная ценность клиента.</li>
+            </ul>
+            <div class="formula">LTV/CAC — здоровье модели: &lt;1 убыток · ≈3 ориентир · &gt;5 возможно недоинвестируют в рост</div>
+            <p><strong>CAC Payback</strong> — за сколько месяцев валовая маржа с клиента отбивает CAC (обычно целятся &lt;12–18 мес).</p>
+            <div class="formula">Runway (мес) = <span class="frac"><span class="num">Денежные средства</span><span class="den">Net burn в месяц</span></span></div>
+            <p><strong>Burn / runway</strong> — темп «прожигания» кэша и сколько месяцев компания протянет без нового раунда. Определяет, когда идти за деньгами.</p>
+          `,
+          practice: `
+            <ul>
+              <li><strong>LTV считают по марже, не по выручке.</strong> Частая ошибка — LTV = ARPU × срок жизни без валовой маржи; это завышает ценность в разы для низкомаржинального бизнеса.</li>
+              <li><strong>LTV/CAC ≈ 3</strong> — рыночный ориентир для SaaS, но это не догма: при коротком payback и большом рынке инвестор готов на меньшее соотношение ради скорости роста.</li>
+              <li><strong>Cohort-анализ.</strong> Средние LTV/CAC обманчивы; смотрят по когортам (клиенты одного месяца привлечения) — улучшается ли экономика новых когорт со временем.</li>
+              <li><strong>Runway и «fundraising на 18 месяцев».</strong> Раунд обычно поднимают так, чтобы хватило на 18–24 мес до следующей вехи. Runway &lt; 6 мес — красный флаг: переговорная позиция слабеет.</li>
+              <li><strong>Подвох:</strong> «магические» LTV/CAC при крошечной выборке и без учёта органического churn. На интервью показывайте, что понимаете хрупкость метрик на малых данных.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Перед входом в финтех/технологический проект банк оценивает его <strong>через unit-экономику, а не только через P&L</strong>.</p>
+            <ul>
+              <li><strong>Диагностика масштабируемости.</strong> Аналитик проверяет: положительна ли маржинальная экономика на клиента и улучшается ли она с масштабом. Убыток в отчёте о прибылях допустим, если это убыток <em>роста</em> при здоровом LTV/CAC, а не структурная дыра в юните.</li>
+              <li><strong>Runway = таймер сделки.</strong> Команда смотрит на burn и остаток кэша: короткий runway означает, что стартапу срочно нужны деньги — это и переговорный рычаг банка, и риск (компания может не дожить до вехи).</li>
+              <li><strong>Особенно в финтехе.</strong> Для кредитных финтехов unit-экономику считают с учётом стоимости риска (потери по портфелю), фондирования и регуляторного капитала — банк здесь «дома» и видит подвохи, которые пропускает обычный венчур.</li>
+              <li><strong>Мост к скорингу.</strong> LTV/CAC, payback и churn ложатся в ту же карточку проекта, что и TRL и оценка рынка, и напрямую влияют на решение инвесткомитета о входе.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "numeric",
+              prompt: `<span class="num-inline">ARPU = 1000 ₽/мес</span>, валовая маржа <span class="num-inline">80%</span>, месячный churn <span class="num-inline">5%</span>. Чему равен LTV (в ₽)?`,
+              answer: 16000,
+              tolerance: 200,
+              unit: "₽",
+              explanation: "Срок жизни = 1 / 0,05 = 20 мес. LTV = 1000 × 0,8 × 20 = 16 000 ₽. При CAC = 4000 ₽ соотношение LTV/CAC = 4 — здоровая экономика."
+            },
+            {
+              type: "numeric",
+              prompt: `На счету <span class="num-inline">12 млн ₽</span>, чистый расход кэша (net burn) <span class="num-inline">1,5 млн ₽/мес</span>. Каков runway (в месяцах)?`,
+              answer: 8,
+              tolerance: 0.2,
+              unit: "мес",
+              explanation: "Runway = 12 / 1,5 = 8 месяцев. За деньгами идут заранее (обычно при 6–9 мес запаса), пока переговорная позиция сильна."
+            }
+          ]
+        },
+
+        /* ---------- 2.5 ---------- */
+        {
+          id: "s2-5",
+          num: "2.5",
+          title: "Оценка рынка: TAM / SAM / SOM (top-down vs bottom-up)",
+          theory: `
+            <p>Размер рынка нужен, чтобы понять <strong>потолок бизнеса</strong> и оправданность оценки. Три вложенных круга:</p>
+            <ul>
+              <li><strong>TAM</strong> (Total Addressable Market) — весь спрос на категорию, если бы вся планета покупала у вас.</li>
+              <li><strong>SAM</strong> (Serviceable Available Market) — часть TAM, достижимая вашей моделью/географией/сегментом.</li>
+              <li><strong>SOM</strong> (Serviceable Obtainable Market) — реалистичная доля SAM, которую можно захватить за 3–5 лет с учётом конкуренции и ресурсов.</li>
+            </ul>
+            <p><strong>Top-down.</strong> От большого отраслевого числа (отчёты, статистика) вниз через доли: TAM × % сегмента × % достижимой доли. Быстро, но легко «нарисовать» большой рынок.</p>
+            <div class="formula">SOM<sub>top-down</sub> = TAM × доля<sub>сегмент</sub> × доля<sub>рынка</sub></div>
+            <p><strong>Bottom-up.</strong> От вашей экономики вверх: число потенциальных клиентов × средний чек × частота. Медленнее, но защищаемо и привязано к реальности продукта.</p>
+            <div class="formula">TAM<sub>bottom-up</sub> = Число клиентов × ARPU × Частота покупки</div>
+          `,
+          practice: `
+            <ul>
+              <li><strong>Bottom-up сильнее на интервью и в комитете.</strong> Он показывает, что вы понимаете <em>своего</em> клиента и экономику, а не переписали цифру из отраслевого отчёта. Сильный ответ — считать обоими способами и сверять порядок величины.</li>
+              <li><strong>Красный флаг «1% от огромного рынка».</strong> «Рынок 100 млрд, нам нужен всего 1%» — сигнал слабой аналитики: 1% берётся с потолка и ничем не обоснован. SOM должен выводиться из каналов, воронки и мощностей.</li>
+              <li><strong>Согласованность с оценкой.</strong> Если pre-money оценка подразумевает будущую выручку больше SAM — модель нереалистична. Рынок должен вмещать ту траекторию, что заложена в оценке.</li>
+              <li><strong>Динамика важнее статики.</strong> Растущий SAM (новая категория) ценнее большого, но стагнирующего TAM. Инвестор покупает траекторию рынка, а не сегодняшний срез.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Оценка рынка — обязательная часть инвест-меморандума; аналитик банка её <strong>перепроверяет, а не принимает на веру</strong>.</p>
+            <ul>
+              <li><strong>Двойной счёт TAM/SAM/SOM.</strong> Команда воспроизводит цифры стартапа независимо — bottom-up от числа клиентов и чека — и сравнивает с top-down из отраслевых источников. Расхождение в разы — повод для вопросов на due diligence.</li>
+              <li><strong>Проверка «потолка возврата».</strong> Комитет соотносит SOM с выручкой, нужной для целевого exit: если для окупаемости фонда нужно захватить нереальную долю SAM, сделка не проходит, какой бы красивой ни была презентация.</li>
+              <li><strong>Источники под запись.</strong> В меморандуме каждая рыночная цифра снабжается ссылкой на источник и методом расчёта — это часть той же дисциплины проверки по первичным данным, что и в due diligence заёмщика (см. 3.x и мост к проверке компаний по базам).</li>
+              <li><strong>Сегментный разрез.</strong> Банк особенно ценит SOM, разложенный по каналам и географии, потому что именно так он потом будет мерить прогресс портфельной компании между раундами.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "choice",
+              prompt: "Стартап обосновывает выручку так: «Мировой рынок — 100 млрд $, мы возьмём всего 1% = 1 млрд $». Что здесь не так?",
+              options: [
+                { text: "Это top-down «1% от большого рынка» без обоснования; нужен bottom-up от клиентов, чека и каналов", correct: true },
+                { text: "Ничего, 1% — консервативная и потому надёжная оценка", correct: false },
+                { text: "Ошибка только в том, что взят мировой, а не локальный TAM", correct: false },
+                { text: "Проблема в том, что 1% — слишком амбициозная доля рынка", correct: false }
+              ],
+              explanation: "«Всего 1%» — классический красный флаг: доля берётся с потолка. Защищаемая оценка строится снизу вверх (число реальных клиентов × чек × частота) и сверяется с top-down, а не наоборот."
+            }
+          ]
+        }
+      ]
+    },
+
+    /* =====================================================================
+       БЛОК 3 — ИНСТИТУЦИОНАЛЬНЫЙ КОНТЕКСТ РФ
+       ===================================================================== */
+    {
+      id: "b3",
+      num: 3,
+      title: "Институциональный контекст РФ",
+      weight: "≈15% объёма",
+      desc: "Кто и какими инструментами финансирует инновации в России, и в какой рамке это происходит. Состав программ меняется — здесь важнее логика и типы инструментов, чем точные цифры.",
+      disclaimer: true,
+      subtopics: [
+
+        /* ---------- 3.1 ---------- */
+        {
+          id: "s3-1",
+          num: "3.1",
+          title: "Институты развития: кто есть кто",
+          theory: `
+            <p>«Институты развития» — государственные и квазигосударственные структуры, закрывающие провалы рынка там, где частный капитал не идёт (ранние стадии, длинные и рисковые проекты). Знать нужно <strong>роль каждого</strong>, а не суммы программ.</p>
+            <table class="mini-table">
+              <tr><th>Институт</th><th>Роль / ниша</th></tr>
+              <tr><td>ВЭБ.РФ</td><td>Госкорпорация развития, «зонтик» над институтами развития; крупные и инфраструктурные проекты, синдикации, длинное финансирование.</td></tr>
+              <tr><td>Сколково</td><td>Инновационный центр и экосистема: статус резидента, налоговые льготы, гранты, инфраструктура для технологических стартапов.</td></tr>
+              <tr><td>Фонд содействия инновациям (ФСИ)</td><td>Грантовое финансирование ранних стадий: «Умник» (молодые учёные), «Старт» (создание стартапа), «Развитие» (масштабирование). Ядро грантовой «долины смерти».</td></tr>
+              <tr><td>ФРП (Фонд развития промышленности)</td><td>Льготные <em>займы</em> под низкую ставку на промышленные и импортозамещающие проекты (средние/поздние TRL).</td></tr>
+              <tr><td>Корпорация МСП</td><td>Поддержка малого и среднего бизнеса: гарантии, поручительства, льготный доступ к финансированию, «зонтичные» механизмы.</td></tr>
+              <tr><td>РФПИ</td><td>Суверенный фонд: соинвестиции в крупные проекты вместе с иностранными и российскими партнёрами, private-equity логика.</td></tr>
+            </table>
+          `,
+          practice: `
+            <ul>
+              <li><strong>Стыковка со стадией.</strong> Ранний TRL и наука → ФСИ (гранты); промышленное масштабирование/импортозамещение → ФРП (займы); МСП и доступ к финансированию → Корпорация МСП (гарантии); крупные и инфраструктурные → ВЭБ.РФ и РФПИ.</li>
+              <li><strong>Грант ≠ заём ≠ соинвестиция.</strong> ФСИ даёт безвозвратные деньги на раннем риске; ФРП — возвратный льготный заём; РФПИ входит в капитал. Инструмент определяется стадией и природой риска.</li>
+              <li><strong>Линейка ФСИ по возрастанию зрелости:</strong> «Умник» → «Старт» → «Развитие». Частый вопрос на интервью — расставить их по стадии.</li>
+              <li><strong>Дисклеймер по цифрам:</strong> конкретные лимиты грантов/займов и условия меняются — на собеседовании называйте логику и тип инструмента, а точные суммы сверяйте на сайтах институтов непосредственно перед встречей.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Для банка институты развития — <strong>партнёры по разделению риска</strong>, а не конкуренты.</p>
+            <ul>
+              <li><strong>Синдикация и со-финансирование.</strong> Банк часто входит в проект вместе с ВЭБ.РФ или под гарантию Корпорации МСП: госинститут берёт на себя часть риска/ставки, банк — коммерческую часть. Аналитик выстраивает структуру, где источники не конфликтуют.</li>
+              <li><strong>Гранты снимают ранний риск.</strong> Если стартап уже прошёл грант ФСИ и заём ФРП, для банка это сигнал пройденной «долины смерти» и внешней валидации проекта — риск входа ниже.</li>
+              <li><strong>Знание карты институтов = скорость.</strong> Инвест-аналитик в центре инноваций должен мгновенно маршрутизировать проект к правильному инструменту/партнёру — это часть повседневной работы, а не теория.</li>
+              <li><strong>Проверка контрагента.</strong> Прежде чем структурировать сделку с господдержкой, риск-функция проверяет статусы (резидентство Сколково, наличие грантов, отсутствие проблем) по официальным реестрам — прямой мост к проверке компаний по регуляторным базам.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "choice",
+              prompt: "Расставьте программы Фонда содействия инновациям по возрастанию зрелости проекта.",
+              options: [
+                { text: "«Умник» → «Старт» → «Развитие»", correct: true },
+                { text: "«Старт» → «Умник» → «Развитие»", correct: false },
+                { text: "«Развитие» → «Старт» → «Умник»", correct: false },
+                { text: "«Умник» → «Развитие» → «Старт»", correct: false }
+              ],
+              explanation: "«Умник» — поддержка молодых учёных (идея/НИР), «Старт» — создание и запуск стартапа, «Развитие» — масштабирование уже работающего проекта. Порядок отражает рост TRL и зрелости компании."
+            }
+          ]
+        },
+
+        /* ---------- 3.2 ---------- */
+        {
+          id: "s3-2",
+          num: "3.2",
+          title: "Инструменты господдержки: гранты, займы, льготы, режимы",
+          theory: `
+            <p>Инструменты различаются по <strong>возвратности</strong> и по тому, какой барьер они снимают. Понимать логику важнее, чем помнить лимиты.</p>
+            <table class="mini-table">
+              <tr><th>Инструмент</th><th>Суть</th><th>Когда уместен</th></tr>
+              <tr><td>Грант / субсидия</td><td>Безвозвратные деньги (или компенсация затрат)</td><td>Ранний технологический риск, НИОКР</td></tr>
+              <tr><td>Льготный заём</td><td>Возвратный, но по ставке ниже рыночной</td><td>Промышленное масштабирование, закупка оборудования</td></tr>
+              <tr><td>Налоговые льготы</td><td>Снижение налога на прибыль, страховых взносов, НДС и т.д.</td><td>Резиденты особых режимов, IT/технологии</td></tr>
+              <tr><td>Гарантии / поручительства</td><td>Государство разделяет кредитный риск с банком</td><td>МСП без достаточного залога</td></tr>
+            </table>
+            <p><strong>Территориальные и договорные режимы:</strong></p>
+            <ul>
+              <li><strong>ОЭЗ</strong> (особые экономические зоны) — территории с налоговыми/таможенными льготами и инфраструктурой для резидентов.</li>
+              <li><strong>Технопарки</strong> — инфраструктура (площади, оборудование, сервисы) для технологических компаний, часто с льготами.</li>
+              <li><strong>СПИК</strong> (специальный инвестиционный контракт) — договор «инвестор ↔ государство»: инвестор вкладывает в производство/локализацию, государство даёт стабильность условий и льготы.</li>
+              <li><strong>МИК</strong> — механизмы поддержки инновационных/высокотехнологичных проектов (в т.ч. в рамках инновационных кластеров); детали зависят от конкретной программы.</li>
+            </ul>
+          `,
+          practice: `
+            <ul>
+              <li><strong>Матчинг инструмента под барьер.</strong> Не хватает залога → гарантия/поручительство; дорогой капитал на завод → льготный заём; ранний НИОКР → грант; высокая налоговая нагрузка на IT → налоговый режим/ОЭЗ.</li>
+              <li><strong>Комбинирование.</strong> Реальные проекты собирают «стек»: грант на ранней стадии + льготный заём на оборудование + налоговые льготы резидента ОЭЗ + гарантия под банковский кредит. Задача аналитика — сложить их без противоречий и двойного счёта поддержки.</li>
+              <li><strong>СПИК как обмен.</strong> Инвестор получает стабильность и льготы в обмен на обязательства по объёму инвестиций/локализации. Это снижает регуляторный риск длинного проекта — важный аргумент в модели.</li>
+              <li><strong>Подвох по цифрам:</strong> лимиты, ставки и перечень льгот по ОЭЗ/СПИК/ФРП меняются и различаются по регионам — оперируйте типами инструментов, конкретику сверяйте перед встречей.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Аналитик в инвест-/корпоративном подразделении складывает инструменты господдержки в <strong>структуру сделки, снижающую её стоимость и риск</strong>.</p>
+            <ul>
+              <li><strong>Оптимизация стоимости капитала.</strong> Льготный заём ФРП и налоговые льготы резидента ОЭЗ напрямую снижают эффективную ставку проекта → растёт NPV в модели (мост к блокам 1.1–1.3). Учёт господдержки может превратить неинтересный проект в проходной по hurdle rate.</li>
+              <li><strong>Госгарантия вместо залога.</strong> Поручительство Корпорации МСП или региональной гарантийной организации закрывает недостаток обеспечения — банк выдаёт кредит, который иначе не прошёл бы кредитный комитет.</li>
+              <li><strong>СПИК/ОЭЗ как снижение регуляторного риска.</strong> Стабильность условий на годы вперёд позволяет закладывать в DCF более длинный и устойчивый прогноз — комитет это ценит.</li>
+              <li><strong>Проверка права на льготу.</strong> Прежде чем «зашить» господдержку в модель, риск-функция подтверждает статус (резидентство, соответствие критериям, действующий контракт) по официальным реестрам — иначе выгода в модели фиктивна.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "choice",
+              prompt: "Устойчивый производственный бизнес с выручкой не может получить кредит в банке из-за нехватки залога. Какой инструмент господдержки решает именно эту проблему?",
+              options: [
+                { text: "Гарантия / поручительство (напр. Корпорации МСП) — государство разделяет кредитный риск с банком", correct: true },
+                { text: "Грант ФСИ «Умник» — безвозвратные деньги молодым учёным", correct: false },
+                { text: "Статус резидента ОЭЗ ради налоговых льгот", correct: false },
+                { text: "СПИК с обязательствами по локализации производства", correct: false }
+              ],
+              explanation: "Проблема — не стоимость денег и не налоги, а отсутствие обеспечения. Её адресует именно гарантийный механизм: поручительство закрывает залоговый разрыв, и банк выдаёт кредит."
+            }
+          ]
+        },
+
+        /* ---------- 3.3 ---------- */
+        {
+          id: "s3-3",
+          num: "3.3",
+          title: "Рамка: технологический суверенитет и импортозамещение",
+          theory: `
+            <p>Это <strong>рамка приоритетов</strong>, в которой сегодня работают институты развития и госпрограммы. Понимать её нужно, чтобы говорить с инвесткомитетом на одном языке о том, <em>почему</em> проект получает поддержку.</p>
+            <ul>
+              <li><strong>Технологический суверенитет</strong> — способность страны самостоятельно разрабатывать и производить критические технологии (микроэлектроника, ПО, станки, фарма, авиакомпоненты и т.д.), не завися от внешних поставщиков.</li>
+              <li><strong>Импортозамещение</strong> — замена импортных товаров/технологий отечественными аналогами; более узкая, тактическая задача внутри суверенитета.</li>
+            </ul>
+            <p>Практический смысл: проекты, попадающие в эту рамку (создание отечественных аналогов критических продуктов, локализация производства, снижение зависимости от импорта), получают <strong>приоритетный доступ</strong> к грантам, льготным займам и особым режимам. Это меняет и экономику проекта (дешевле капитал), и его стратегическую привлекательность.</p>
+          `,
+          practice: `
+            <ul>
+              <li><strong>«Проходит ли проект по приоритетам».</strong> Первое, что смотрит аналитик по господдержке: попадает ли проект в критические направления. Если да — открывается доступ к более дешёвым и длинным деньгам, и это надо отразить в модели.</li>
+              <li><strong>Импортозамещение ≠ автоматический успех.</strong> Приоритет упрощает доступ к капиталу, но не отменяет unit-экономику, рынок и качество продукта. Слабый проект «под правильным флагом» всё равно провалится — на интервью важно это различать.</li>
+              <li><strong>Локализация как стратегия входа.</strong> Для промышленных проектов степень локализации напрямую влияет на доступ к СПИК/ФРП и на устойчивость к внешним ограничениям.</li>
+              <li><strong>Осторожно с формулировками.</strong> Рамка политически нагружена; на собеседовании держитесь экономической сути (доступ к капиталу, снижение зависимости, спрос со стороны крупных заказчиков), а не лозунгов.</li>
+            </ul>
+          `,
+          bank: `
+            <p>Для инвест-аналитика банка эта рамка — <strong>практический фильтр приоритизации и источник спроса</strong>.</p>
+            <ul>
+              <li><strong>Скрининг «в приоритете или нет».</strong> Проекты в критических направлениях проще структурировать: под них есть госденьги, гарантии и налоговые режимы, а значит — ниже эффективная ставка и выше NPV. Аналитик отмечает это в карточке проекта одним из первых.</li>
+              <li><strong>Гарантированный спрос.</strong> В импортозамещении часто есть «якорный» заказчик (крупная госкомпания, которой нужен отечественный аналог) — это снижает рыночный риск, который иначе был бы главным на ранней стадии.</li>
+              <li><strong>Соответствие мандату.</strong> У банковского центра инноваций мандат нередко прямо привязан к технологическому суверенитету — аналитик оценивает проекты в том числе по вкладу в эту повестку, а не только по чистой доходности.</li>
+              <li><strong>Проверка обоснованности «флага».</strong> Риск-функция проверяет, действительно ли продукт замещает импорт и внесён ли в соответствующие реестры/перечни — формальный статус влияет на право на льготы и на итоговую экономику сделки.</li>
+            </ul>
+          `,
+          tasks: [
+            {
+              type: "choice",
+              prompt: "Найдите ошибочное утверждение о рамке технологического суверенитета для инвест-аналитика.",
+              options: [
+                { text: "Попадание проекта в приоритетные направления гарантирует его коммерческий успех и делает unit-экономику неважной", correct: true },
+                { text: "Приоритетность упрощает доступ к грантам, льготным займам и особым налоговым режимам", correct: false },
+                { text: "Более дешёвый и длинный капитал под приоритетный проект повышает его NPV в модели", correct: false },
+                { text: "В импортозамещении часто есть якорный заказчик, что снижает рыночный риск", correct: false }
+              ],
+              explanation: "Приоритет открывает доступ к капиталу и снижает часть рисков, но НЕ отменяет экономику: слабый по unit-экономике и рынку проект провалится и «под правильным флагом». Именно это различение ждут на интервью."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
+  /* =====================================================================
+     РЕСУРСЫ (внешние ссылки; Википедия не используется)
+     ===================================================================== */
+  resources: [
+    {
+      title: "📈 Оценка и DCF — Асват Дамодаран",
+      items: [
+        { name: "Damodaran Online — главная", url: "https://pages.stern.nyu.edu/~adamodar/", note: "Лекции, книги и модели по valuation" },
+        { name: "Датасеты: беты по отраслям", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html", note: "Levered/unlevered беты, для WACC (1.2)" },
+        { name: "Equity Risk Premium — статьи и оценки", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html", note: "Implied ERP и страновые премии" },
+        { name: "Valuation-лекции (NYU Stern)", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/webcastdcfhome.htm", note: "Полный курс по DCF (1.3)" }
+      ]
+    },
+    {
+      title: "🧮 Метрики и модели",
+      items: [
+        { name: "CFI — DCF, NPV/IRR, мультипликаторы", url: "https://corporatefinanceinstitute.com/resources/valuation/", note: "Практические разборы (1.1, 1.4)" },
+        { name: "Macabacus — моделирование", url: "https://macabacus.com/valuation/dcf", note: "Механика построения DCF в Excel" }
+      ]
+    },
+    {
+      title: "🚀 Ранние стадии и венчур",
+      items: [
+        { name: "Venture Deals (cap table, term sheet)", url: "https://www.venturedeals.com/", note: "Разводнение, liquidation preference (2.3)" },
+        { name: "Berkus / Scorecard — методология", url: "https://corporatefinanceinstitute.com/resources/valuation/venture-capital-method/", note: "Оценка на seed (2.2)" }
+      ]
+    },
+    {
+      title: "🏛️ Институты развития РФ (сверяйте перед встречей)",
+      items: [
+        { name: "ВЭБ.РФ", url: "https://вэб.рф/", note: "Госкорпорация развития (3.1)" },
+        { name: "Фонд содействия инновациям (ФСИ)", url: "https://fasie.ru/", note: "Умник / Старт / Развитие" },
+        { name: "Фонд развития промышленности (ФРП)", url: "https://frprf.ru/", note: "Льготные займы (3.2)" },
+        { name: "Сколково", url: "https://sk.ru/", note: "Резидентство и льготы" },
+        { name: "Корпорация МСП", url: "https://corpmsp.ru/", note: "Гарантии и поручительства" },
+        { name: "РФПИ", url: "https://rdif.ru/", note: "Соинвестиции" }
+      ]
+    }
+  ]
+};
+
+</script>
+  <script>
+/* ============================================================
+   ЛОГИКА ТРЕНАЖЁРА
+   Рендер контента, навигация, scrollspy, прогресс (в памяти сессии),
+   проверка заданий, калькуляторы NPV/IRR/MIRR/DPP/PI и DCF.
+   Прогресс НЕ пишется в localStorage — только в JS-переменные.
+   ============================================================ */
+
+/* -------- Состояние (память сессии) -------- */
+const state = {
+  solved: {},        // taskId -> true
+  doneSub: {},       // subId  -> true (все задания подтемы решены)
+  totalSub: 0
+};
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const fmt = (x, d = 0) => {
+  if (!isFinite(x)) return "—";
+  let v = Number(x.toFixed(d));
+  if (Object.is(v, -0)) v = 0;          // без «−0,0»
+  return v.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+};
+
+/* ======================================================================
+   ФИНАНСОВАЯ МАТЕМАТИКА
+   ====================================================================== */
+
+// NPV: cfs[t] — поток периода t (t от 0)
+function npv(rate, cfs) {
+  return cfs.reduce((acc, cf, t) => acc + cf / Math.pow(1 + rate, t), 0);
+}
+
+// Число смен знака в последовательности потоков (для диагностики множественных IRR)
+function signChanges(cfs) {
+  let changes = 0, prev = 0;
+  for (const cf of cfs) {
+    if (cf === 0) continue;
+    const s = Math.sign(cf);
+    if (prev !== 0 && s !== prev) changes++;
+    prev = s;
+  }
+  return changes;
+}
+
+// Все действительные корни IRR в диапазоне (сканирование + бисекция)
+function irrAll(cfs) {
+  const roots = [];
+  const lo = -0.9499, hi = 5.0, step = 0.01;
+  let prevR = lo, prevV = npv(lo, cfs);
+  for (let r = lo + step; r <= hi + 1e-9; r += step) {
+    const v = npv(r, cfs);
+    if (isFinite(prevV) && isFinite(v) && prevV === 0) {
+      roots.push(prevR);
+    } else if (isFinite(prevV) && isFinite(v) && prevV * v < 0) {
+      // бисекция между prevR и r
+      let a = prevR, b = r, fa = prevV;
+      for (let i = 0; i < 80; i++) {
+        const m = (a + b) / 2, fm = npv(m, cfs);
+        if (Math.abs(fm) < 1e-9) { a = b = m; break; }
+        if (fa * fm < 0) { b = m; } else { a = m; fa = fm; }
+      }
+      const root = (a + b) / 2;
+      if (!roots.some(x => Math.abs(x - root) < 1e-4)) roots.push(root);
+    }
+    prevR = r; prevV = v;
+  }
+  return roots;
+}
+
+function irr(cfs) {
+  const roots = irrAll(cfs);
+  return roots.length ? roots[0] : null;
+}
+
+// MIRR: financeRate для оттоков, reinvestRate для притоков
+function mirr(cfs, financeRate, reinvestRate) {
+  const n = cfs.length - 1;
+  if (n <= 0) return null;
+  let pvNeg = 0, fvPos = 0;
+  cfs.forEach((cf, t) => {
+    if (cf < 0) pvNeg += cf / Math.pow(1 + financeRate, t);
+    else if (cf > 0) fvPos += cf * Math.pow(1 + reinvestRate, n - t);
+  });
+  if (pvNeg >= 0 || fvPos <= 0) return null;
+  return Math.pow(fvPos / -pvNeg, 1 / n) - 1;
+}
+
+// Дисконтированный срок окупаемости (годы, с дробной частью). null — не окупается
+function dpp(cfs, rate) {
+  let cum = 0, prevCum = 0;
+  for (let t = 0; t < cfs.length; t++) {
+    const disc = cfs[t] / Math.pow(1 + rate, t);
+    prevCum = cum;
+    cum += disc;
+    if (cum >= 0 && t > 0) {
+      const needed = -prevCum;              // сколько оставалось «отбить» к началу года t
+      return (t - 1) + needed / disc;       // + доля года t
+    }
+  }
+  return null;
+}
+
+// Индекс прибыльности
+function profitabilityIndex(cfs, rate) {
+  if (cfs[0] >= 0) return null;
+  const outlay = -cfs[0];
+  let pvIn = 0;
+  for (let t = 1; t < cfs.length; t++) pvIn += cfs[t] / Math.pow(1 + rate, t);
+  return pvIn / outlay;
+}
+
+/* ======================================================================
+   РЕНДЕР КОНТЕНТА
+   ====================================================================== */
+
+function buildNav() {
+  const nav = $("#nav");
+  const heroCards = $("#heroCards");
+  nav.innerHTML = "";
+  heroCards.innerHTML = "";
+
+  CONTENT.blocks.forEach(block => {
+    // hero-карточка блока
+    const hc = document.createElement("a");
+    hc.className = "hero-card";
+    hc.href = "#" + block.subtopics[0].id;
+    hc.dataset.scroll = "1";
+    hc.innerHTML = `
+      <div class="hero-card-num">БЛОК ${block.num}</div>
+      <div class="hero-card-title">${block.title}</div>
+      <div class="hero-card-meta">${block.subtopics.length} подтем · ${block.weight}</div>`;
+    heroCards.appendChild(hc);
+
+    // навигация
+    const wrap = document.createElement("div");
+    wrap.className = "nav-block";
+    wrap.dataset.block = block.id;
+
+    const btn = document.createElement("button");
+    btn.className = "nav-block-btn";
+    btn.innerHTML = `
+      <span class="nav-block-num">${block.num}</span>
+      <span class="nav-block-title">${block.title}</span>
+      <span class="nav-block-chev">▾</span>`;
+    btn.addEventListener("click", () => wrap.classList.toggle("collapsed"));
+    wrap.appendChild(btn);
+
+    const subs = document.createElement("div");
+    subs.className = "nav-subs";
+    block.subtopics.forEach(sub => {
+      const a = document.createElement("a");
+      a.className = "nav-sub";
+      a.href = "#" + sub.id;
+      a.dataset.scroll = "1";
+      a.dataset.target = sub.id;
+      a.innerHTML = `
+        <span class="nav-sub-num">${sub.num}</span>
+        <span class="nav-sub-text">${sub.title.split(":")[0]}</span>
+        <span class="nav-sub-check">✓</span>`;
+      subs.appendChild(a);
+    });
+    wrap.appendChild(subs);
+    nav.appendChild(wrap);
+  });
+}
+
+function buildContent() {
+  const root = $("#content");
+  root.innerHTML = "";
+  const flat = [];
+  CONTENT.blocks.forEach(b => b.subtopics.forEach(s => flat.push(s)));
+  state.totalSub = flat.length;
+
+  CONTENT.blocks.forEach(block => {
+    const bEl = document.createElement("section");
+    bEl.className = "block";
+    bEl.id = block.id;
+    bEl.innerHTML = `
+      <div class="block-head">
+        <div class="block-eyebrow">
+          <span class="block-badge">Блок ${block.num}</span>
+          <span class="block-weight">${block.weight}</span>
+        </div>
+        <h2 class="block-title">${block.title}</h2>
+        <p class="block-desc">${block.desc}</p>
+      </div>`;
+
+    if (block.disclaimer) {
+      const d = document.createElement("div");
+      d.className = "disclaimer";
+      d.innerHTML = `
+        <div class="disclaimer-icon">⚠️</div>
+        <div class="disclaimer-body">
+          <strong>Данные проверены на ${CONTENT.generatedAt}</strong>
+          Состав программ, лимиты и условия институтов развития быстро меняются.
+          Перед собеседованием сверьте актуальный набор программ и цифры
+          на официальных сайтах самих институтов (см. раздел «Ресурсы»).
+          В этом блоке сознательно даётся <strong>логика и типы инструментов</strong>, а не точные суммы.
+        </div>`;
+      bEl.appendChild(d);
+    }
+
+    block.subtopics.forEach(sub => {
+      bEl.appendChild(renderCard(sub, flat));
+    });
+
+    root.appendChild(bEl);
+  });
+}
+
+function renderCard(sub, flat) {
+  const idx = flat.indexOf(sub);
+  const prev = flat[idx - 1];
+  const next = flat[idx + 1];
+
+  const card = document.createElement("section");
+  card.className = "card";
+  card.id = sub.id;
+  card.dataset.sub = sub.id;
+
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="card-num">${sub.num}</span>
+      <h3 class="card-title">${sub.title}</h3>
+      <span class="card-done-badge">✓ Пройдено</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span class="dot"></span>Теория</div>
+      ${sub.theory}
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span class="dot"></span>Как на практике</div>
+      ${sub.practice}
+    </div>
+
+    <div class="bank">
+      <div class="bank-head"><span class="bank-icon">🏦</span><span class="bank-title">Как это устроено в банках</span></div>
+      ${sub.bank}
+    </div>
+
+    ${sub.widget ? `<div data-widget="${sub.widget}"></div>` : ""}
+
+    <div class="task" data-tasks="${sub.id}">
+      <div class="task-label">✎ Мини-задание</div>
+      ${sub.tasks.map((t, i) => renderTask(sub.id, i, t)).join("")}
+    </div>
+
+    <div class="pager">
+      ${prev ? `<a class="prev" href="#${prev.id}" data-scroll="1">
+          <span class="pager-dir">← Предыдущая</span>
+          <span class="pager-title">${prev.num} ${prev.title.split(":")[0]}</span></a>`
+        : `<a class="prev empty"></a>`}
+      ${next ? `<a class="next" href="#${next.id}" data-scroll="1">
+          <span class="pager-dir">Следующая →</span>
+          <span class="pager-title">${next.num} ${next.title.split(":")[0]}</span></a>`
+        : `<a class="next empty"></a>`}
+    </div>`;
+
+  // виджет
+  const wSlot = card.querySelector("[data-widget]");
+  if (wSlot) {
+    if (wSlot.dataset.widget === "cashflow") mountCashflow(wSlot);
+    if (wSlot.dataset.widget === "dcf") mountDcf(wSlot);
+  }
+
+  // задания
+  sub.tasks.forEach((t, i) => wireTask(card, sub, i, t));
+
+  return card;
+}
+
+function renderTask(subId, i, t) {
+  const tid = `${subId}__${i}`;
+  if (t.type === "numeric") {
+    return `
+      <div class="task-item" data-task="${tid}">
+        <div class="task-q">${t.prompt}</div>
+        <div class="numeric-row">
+          <input type="text" inputmode="decimal" placeholder="ответ" data-input />
+          ${t.unit ? `<span class="unit">${t.unit}</span>` : ""}
+          <button class="btn" data-check>Проверить</button>
+        </div>
+        <div class="feedback" data-feedback></div>
+      </div>`;
+  }
+  // choice
+  return `
+    <div class="task-item" data-task="${tid}">
+      <div class="task-q">${t.prompt}</div>
+      <div class="choices">
+        ${t.options.map((o, k) => `
+          <label class="choice" data-choice="${k}">
+            <input type="radio" name="${tid}" value="${k}" />
+            <span class="choice-text">${o.text}</span>
+          </label>`).join("")}
+      </div>
+      <div class="btn-row"><button class="btn" data-check>Проверить</button></div>
+      <div class="feedback" data-feedback></div>
+    </div>`;
+}
+
+function wireTask(card, sub, i, t) {
+  const tid = `${sub.id}__${i}`;
+  const item = card.querySelector(`[data-task="${tid}"]`);
+  const feedback = item.querySelector("[data-feedback]");
+  const checkBtn = item.querySelector("[data-check]");
+
+  const markSolved = () => {
+    state.solved[tid] = true;
+    // подтема пройдена, если решены ВСЕ её задания
+    const allDone = sub.tasks.every((_, k) => state.solved[`${sub.id}__${k}`]);
+    if (allDone && !state.doneSub[sub.id]) {
+      state.doneSub[sub.id] = true;
+      card.classList.add("done");
+      const navItem = $(`.nav-sub[data-target="${sub.id}"]`);
+      if (navItem) navItem.classList.add("done");
+    }
+    updateProgress();
+  };
+
+  if (t.type === "numeric") {
+    const input = item.querySelector("[data-input]");
+    const check = () => {
+      const raw = (input.value || "").trim().replace(/\s/g, "").replace(",", ".").replace("%", "");
+      const val = parseFloat(raw);
+      feedback.classList.remove("ok", "no");
+      if (isNaN(val)) {
+        feedback.classList.add("show", "no");
+        feedback.innerHTML = "<strong>Введите число</strong>Например: 243 или 15.2";
+        return;
+      }
+      const ok = Math.abs(val - t.answer) <= t.tolerance;
+      feedback.classList.add("show", ok ? "ok" : "no");
+      if (ok) {
+        feedback.innerHTML = `<strong>✓ Верно</strong>${t.explanation}`;
+        input.disabled = true; checkBtn.disabled = true;
+        markSolved();
+      } else {
+        feedback.innerHTML = `<strong>✗ Не сходится</strong>Пересчитайте. Подсказка по методу появится после верного ответа. Проверьте округление и единицы (${t.unit || "—"}).`;
+      }
+    };
+    checkBtn.addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+
+  } else {
+    const labels = $$(".choice", item);
+    const check = () => {
+      const chosen = item.querySelector(`input[name="${tid}"]:checked`);
+      feedback.classList.remove("ok", "no");
+      if (!chosen) {
+        feedback.classList.add("show", "no");
+        feedback.innerHTML = "<strong>Выберите вариант</strong>";
+        return;
+      }
+      const k = parseInt(chosen.value, 10);
+      const ok = !!t.options[k].correct;
+      feedback.classList.add("show", ok ? "ok" : "no");
+      if (ok) {
+        labels[k].classList.add("correct", "locked");
+        labels.forEach(l => l.classList.add("locked"));
+        checkBtn.disabled = true;
+        feedback.innerHTML = `<strong>✓ Верно</strong>${t.explanation}`;
+        markSolved();
+      } else {
+        labels[k].classList.add("wrong");
+        feedback.innerHTML = `<strong>✗ Неверно</strong>Подумайте ещё раз — попробуйте другой вариант.`;
+      }
+    };
+    checkBtn.addEventListener("click", check);
+  }
+}
+
+/* ======================================================================
+   ВИДЖЕТ 1.1 — КАЛЬКУЛЯТОР ДЕНЕЖНЫХ ПОТОКОВ
+   ====================================================================== */
+function mountCashflow(slot) {
+  let cfs = [-1000, 300, 400, 500, 600];   // пример по умолчанию
+  slot.innerHTML = `
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">🧮 Калькулятор денежных потоков</div>
+        <div class="widget-sub">Введите CF по годам и ставки — считаются NPV, IRR, MIRR, DPP, PI с пояснением</div>
+      </div>
+      <div class="widget-body">
+        <table class="cf-table"><thead><tr><th>Год</th><th>Денежный поток (CF)</th><th></th></tr></thead>
+          <tbody data-rows></tbody></table>
+        <button class="btn ghost" data-add>+ Добавить год</button>
+        <div class="param-grid" style="margin-top:16px">
+          <div class="param"><label>Ставка дисконтирования, %</label><input type="number" data-rate value="10" step="0.5" /></div>
+          <div class="param"><label>Ставка финансирования (MIRR), %</label><input type="number" data-fin value="10" step="0.5" /></div>
+          <div class="param"><label>Ставка реинвестирования (MIRR), %</label><input type="number" data-rei value="10" step="0.5" /></div>
+        </div>
+        <div class="results" data-results></div>
+        <div class="verdict" data-verdict></div>
+      </div>
+    </div>`;
+
+  const rowsEl = slot.querySelector("[data-rows]");
+  const resEl = slot.querySelector("[data-results]");
+  const verdictEl = slot.querySelector("[data-verdict]");
+  const rateEl = slot.querySelector("[data-rate]");
+  const finEl = slot.querySelector("[data-fin]");
+  const reiEl = slot.querySelector("[data-rei]");
+
+  function drawRows() {
+    rowsEl.innerHTML = cfs.map((v, i) => `
+      <tr>
+        <td class="cf-year">${i === 0 ? "0 (сейчас)" : "Год " + i}</td>
+        <td><input class="cf-input" type="number" data-cf="${i}" value="${v}" step="50" /></td>
+        <td>${cfs.length > 2 ? `<button class="cf-del" data-del="${i}" title="Удалить">×</button>` : ""}</td>
+      </tr>`).join("");
+    $$("[data-cf]", rowsEl).forEach(inp => inp.addEventListener("input", () => {
+      cfs[+inp.dataset.cf] = parseFloat(inp.value) || 0; compute();
+    }));
+    $$("[data-del]", rowsEl).forEach(b => b.addEventListener("click", () => {
+      cfs.splice(+b.dataset.del, 1); drawRows(); compute();
+    }));
+  }
+
+  function compute() {
+    const r = (parseFloat(rateEl.value) || 0) / 100;
+    const fin = (parseFloat(finEl.value) || 0) / 100;
+    const rei = (parseFloat(reiEl.value) || 0) / 100;
+
+    const vNPV = npv(r, cfs);
+    const roots = irrAll(cfs);
+    const vIRR = roots.length ? roots[0] : null;
+    const vMIRR = mirr(cfs, fin, rei);
+    const vDPP = dpp(cfs, r);
+    const vPI = profitabilityIndex(cfs, r);
+    const changes = signChanges(cfs);
+
+    resEl.innerHTML = `
+      <div class="result-card ${vNPV >= 0 ? "pos" : "neg"}"><div class="rk">NPV</div><div class="rv">${fmt(vNPV, 0)}</div></div>
+      <div class="result-card"><div class="rk">IRR</div><div class="rv">${vIRR == null ? "—" : fmt(vIRR * 100, 1) + "%"}</div></div>
+      <div class="result-card"><div class="rk">MIRR</div><div class="rv">${vMIRR == null ? "—" : fmt(vMIRR * 100, 1) + "%"}</div></div>
+      <div class="result-card"><div class="rk">DPP</div><div class="rv">${vDPP == null ? "∞" : fmt(vDPP, 2)}</div></div>
+      <div class="result-card ${vPI >= 1 ? "pos" : "neg"}"><div class="rk">PI</div><div class="rv">${vPI == null ? "—" : fmt(vPI, 2)}</div></div>`;
+
+    // текстовый вердикт
+    let lines = [];
+    if (vNPV >= 0) lines.push(`<strong>NPV = ${fmt(vNPV, 0)} ≥ 0</strong> — при ставке ${fmt(r * 100, 1)}% проект создаёт стоимость и проходит базовый критерий.`);
+    else lines.push(`<strong>NPV = ${fmt(vNPV, 0)} &lt; 0</strong> — при ставке ${fmt(r * 100, 1)}% проект разрушает стоимость; по NPV его следует отклонить.`);
+
+    if (vIRR != null) {
+      if (vIRR > r) lines.push(`IRR = ${fmt(vIRR * 100, 1)}% &gt; ставки ${fmt(r * 100, 1)}% — согласуется с NPV &gt; 0.`);
+      else lines.push(`IRR = ${fmt(vIRR * 100, 1)}% ниже/около ставки ${fmt(r * 100, 1)}% — согласуется с NPV ≤ 0.`);
+    }
+    if (vPI != null) lines.push(`PI = ${fmt(vPI, 2)} — на каждую единицу вложений приходится ${fmt(vPI, 2)} единицы приведённых притоков.`);
+    if (vDPP != null) lines.push(`Дисконтированная окупаемость ≈ ${fmt(vDPP, 2)} года.`);
+    else lines.push(`Проект не окупается в дисконтированном выражении на заданном горизонте (DPP → ∞).`);
+
+    let html = lines.map(l => `<div>${l}</div>`).join("");
+
+    // предупреждения
+    if (roots.length > 1) {
+      html += `<div class="warn-line">Обнаружено несколько значений IRR (${roots.map(x => fmt(x * 100, 1) + "%").join(", ")}). Поток нестандартный (${changes} смены знака) — опирайтесь на MIRR/NPV, а не на IRR.</div>`;
+    } else if (changes > 1 && vIRR != null) {
+      html += `<div class="warn-line">Поток меняет знак ${changes} раза — у IRR возможны скрытые корни. Надёжнее MIRR/NPV.</div>`;
+    }
+    if (vIRR != null && vNPV >= 0 && vIRR < r) {
+      html += `<div class="warn-line">Конфликт сигналов NPV и IRR — типичный признак нестандартного потока. Решение принимайте по NPV.</div>`;
+    }
+    if (vMIRR == null) {
+      html += `<div class="warn-line">MIRR не определён: нужны и отрицательные, и положительные потоки.</div>`;
+    }
+
+    verdictEl.innerHTML = html;
+  }
+
+  slot.querySelector("[data-add]").addEventListener("click", () => { cfs.push(0); drawRows(); compute(); });
+  [rateEl, finEl, reiEl].forEach(el => el.addEventListener("input", compute));
+  drawRows();
+  compute();
+}
+
+/* ======================================================================
+   ВИДЖЕТ 1.3 — ПОШАГОВЫЙ DCF
+   ====================================================================== */
+function mountDcf(slot) {
+  const P = {
+    rev0: 1000, growth: 12, margin: 20, tax: 20,
+    da: 6, capex: 8, nwc: 3, years: 5,
+    wacc: 12, g: 3, exitMult: 7, netDebt: 200, shares: 100
+  };
+
+  slot.innerHTML = `
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">🏗️ Сборка DCF по шагам</div>
+        <div class="widget-sub">Меняйте допущения — модель пересчитывает FCFF, оба TV, EV и equity value в реальном времени</div>
+      </div>
+      <div class="widget-body">
+        <div class="param-grid">
+          <div class="param"><label>Выручка, год 1</label><input type="number" data-p="rev0" value="${P.rev0}" step="50"/></div>
+          <div class="param"><label>Рост выручки, %/год</label><input type="number" data-p="growth" value="${P.growth}" step="1"/></div>
+          <div class="param"><label>Маржа EBIT, %</label><input type="number" data-p="margin" value="${P.margin}" step="1"/></div>
+          <div class="param"><label>Ставка налога, %</label><input type="number" data-p="tax" value="${P.tax}" step="1"/></div>
+          <div class="param"><label>D&amp;A, % выручки</label><input type="number" data-p="da" value="${P.da}" step="0.5"/></div>
+          <div class="param"><label>CapEx, % выручки</label><input type="number" data-p="capex" value="${P.capex}" step="0.5"/></div>
+          <div class="param"><label>ΔNWC, % прироста выручки</label><input type="number" data-p="nwc" value="${P.nwc}" step="0.5"/></div>
+          <div class="param"><label>Горизонт, лет</label><input type="number" data-p="years" value="${P.years}" step="1" min="2" max="10"/></div>
+          <div class="param"><label>WACC, %</label><input type="number" data-p="wacc" value="${P.wacc}" step="0.5"/></div>
+          <div class="param"><label>Терм. рост g, %</label><input type="number" data-p="g" value="${P.g}" step="0.5"/></div>
+          <div class="param"><label>Exit EV/EBITDA, ×</label><input type="number" data-p="exitMult" value="${P.exitMult}" step="0.5"/></div>
+          <div class="param"><label>Чистый долг</label><input type="number" data-p="netDebt" value="${P.netDebt}" step="50"/></div>
+          <div class="param"><label>Число акций</label><input type="number" data-p="shares" value="${P.shares}" step="10"/></div>
+        </div>
+
+        <div style="overflow-x:auto"><table class="dcf-years" data-years></table></div>
+        <div class="dcf-flow" data-flow></div>
+        <div class="verdict" data-verdict></div>
+      </div>
+    </div>`;
+
+  const yearsEl = slot.querySelector("[data-years]");
+  const flowEl = slot.querySelector("[data-flow]");
+  const verdictEl = slot.querySelector("[data-verdict]");
+
+  function compute() {
+    $$("[data-p]", slot).forEach(inp => { P[inp.dataset.p] = parseFloat(inp.value) || 0; });
+    const n = Math.max(2, Math.min(10, Math.round(P.years)));
+    const wacc = P.wacc / 100, g = P.g / 100, tax = P.tax / 100;
+
+    const rows = [];   // по годам
+    let prevRev = null;
+    for (let y = 1; y <= n; y++) {
+      const rev = P.rev0 * Math.pow(1 + P.growth / 100, y - 1);
+      const ebit = rev * P.margin / 100;
+      const nopat = ebit * (1 - tax);
+      const da = rev * P.da / 100;
+      const capex = rev * P.capex / 100;
+      const dRev = prevRev == null ? rev - P.rev0 : rev - prevRev; // прирост выручки
+      const nwc = Math.max(0, dRev) * P.nwc / 100;
+      const fcff = nopat + da - capex - nwc;
+      const disc = fcff / Math.pow(1 + wacc, y);
+      rows.push({ y, rev, ebit, nopat, da, capex, nwc, fcff, disc });
+      prevRev = rev;
+    }
+
+    const last = rows[n - 1];
+    const ebitdaLast = last.ebit + last.da;
+    const tvGordon = wacc > g ? last.fcff * (1 + g) / (wacc - g) : null;
+    const tvExit = ebitdaLast * P.exitMult;
+    const tvUsed = tvGordon != null ? tvGordon : tvExit;
+    const tvDiscGordon = tvGordon != null ? tvGordon / Math.pow(1 + wacc, n) : null;
+    const tvDiscExit = tvExit / Math.pow(1 + wacc, n);
+    const pvExplicit = rows.reduce((a, r) => a + r.disc, 0);
+
+    const evGordon = tvGordon != null ? pvExplicit + tvDiscGordon : null;
+    const evExit = pvExplicit + tvDiscExit;
+    const ev = evGordon != null ? evGordon : evExit;
+    const equity = ev - P.netDebt;
+    const perShare = P.shares > 0 ? equity / P.shares : null;
+    const tvShare = evGordon != null && evGordon !== 0 ? tvDiscGordon / evGordon : tvDiscExit / evExit;
+
+    // таблица по годам
+    yearsEl.innerHTML = `
+      <thead><tr><th>Показатель</th>${rows.map(r => `<th>Год ${r.y}</th>`).join("")}</tr></thead>
+      <tbody>
+        <tr><td>Выручка</td>${rows.map(r => `<td>${fmt(r.rev)}</td>`).join("")}</tr>
+        <tr><td>EBIT</td>${rows.map(r => `<td>${fmt(r.ebit)}</td>`).join("")}</tr>
+        <tr><td>NOPAT</td>${rows.map(r => `<td>${fmt(r.nopat)}</td>`).join("")}</tr>
+        <tr><td>+ D&amp;A</td>${rows.map(r => `<td>${fmt(r.da)}</td>`).join("")}</tr>
+        <tr><td>− CapEx</td>${rows.map(r => `<td>${fmt(r.capex)}</td>`).join("")}</tr>
+        <tr><td>− ΔNWC</td>${rows.map(r => `<td>${fmt(r.nwc)}</td>`).join("")}</tr>
+        <tr><td><strong>FCFF</strong></td>${rows.map(r => `<td><strong>${fmt(r.fcff)}</strong></td>`).join("")}</tr>
+        <tr><td>PV(FCFF)</td>${rows.map(r => `<td>${fmt(r.disc)}</td>`).join("")}</tr>
+      </tbody>`;
+
+    // шаги-водопад
+    const step = (n_, label, sub, val, cls = "") => `
+      <div class="dcf-step ${cls}">
+        <div class="dcf-step-n">${n_}</div>
+        <div class="dcf-step-label">${label}${sub ? `<div class="sub">${sub}</div>` : ""}</div>
+        <div class="dcf-step-val">${val}</div>
+      </div>`;
+    const arrow = `<div class="dcf-step arrow"><span class="a">↓</span></div>`;
+
+    flowEl.innerHTML =
+      step(1, "Сумма PV(FCFF)", `дисконтированные потоки за ${n} лет`, fmt(pvExplicit)) + arrow +
+      step(2, "TV — метод Гордона", tvGordon != null ? `FCFF·(1+g)/(WACC−g), затем дисконт` : `WACC ≤ g — метод неприменим`, tvGordon != null ? fmt(tvDiscGordon) + " (PV)" : "—") +
+      step("2′", "TV — exit-мультипликатор", `EBITDA·${fmt(P.exitMult, 1)}× , затем дисконт`, fmt(tvDiscExit) + " (PV)") + arrow +
+      step(3, "Enterprise Value (EV)", tvGordon != null ? "PV(FCFF) + PV(TV Гордон)" : "PV(FCFF) + PV(TV exit)", fmt(ev)) + arrow +
+      step(4, "− Чистый долг", "долг минус денежные средства", "−" + fmt(P.netDebt)) + arrow +
+      step(5, "Equity Value", "стоимость собственного капитала", fmt(equity), "final") +
+      (perShare != null ? arrow + step(6, "Стоимость на акцию", `equity / ${fmt(P.shares)} акций`, fmt(perShare, 2), "final") : "");
+
+    // вердикт
+    let v = [];
+    v.push(`<strong>EV ≈ ${fmt(ev)}</strong>, equity ≈ ${fmt(equity)}${perShare != null ? `, ${fmt(perShare, 2)} на акцию` : ""}.`);
+    v.push(`Доля терминальной стоимости в EV ≈ <strong>${fmt(tvShare * 100, 0)}%</strong>.`);
+    if (tvGordon != null && tvExit) {
+      const gap = Math.abs(tvGordon - tvExit) / ((tvGordon + tvExit) / 2) * 100;
+      v.push(`Два метода TV расходятся на ${fmt(gap, 0)}% (Гордон vs exit-мультипликатор) — при большом разрыве пересмотрите g или мультипликатор.`);
+    }
+    let html = v.map(l => `<div>${l}</div>`).join("");
+    if (tvGordon == null) html += `<div class="warn-line">WACC ≤ g: формула Гордона даёт бесконечность/отрицательное значение. Терминальный рост не может превышать ставку дисконтирования — использован exit-мультипликатор.</div>`;
+    if (tvShare > 0.8) html += `<div class="warn-line">Терминальная стоимость &gt; 80% EV — оценка держится на допущениях «в бесконечности». Комитет такому DCF не доверяет: удлините явный период или снизьте g.</div>`;
+    if (P.g >= P.wacc) html += `<div class="warn-line">g ≥ WACC — экономически невозможно на бесконечном горизонте.</div>`;
+    verdictEl.innerHTML = html;
+  }
+
+  $$("[data-p]", slot).forEach(inp => inp.addEventListener("input", compute));
+  compute();
+}
+
+/* ======================================================================
+   ПРОГРЕСС
+   ====================================================================== */
+function updateProgress() {
+  const done = Object.keys(state.doneSub).filter(k => state.doneSub[k]).length;
+  const total = state.totalSub;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $("#progressFill").style.width = pct + "%";
+  $("#progressCount").textContent = `${done} / ${total}`;
+  $("#topbarProgress").textContent = `${done} / ${total}`;
+  const hint = $("#progressHint");
+  if (done === 0) hint.textContent = "Решайте мини-задания, чтобы отмечать подтемы";
+  else if (done < total) hint.textContent = `Пройдено ${pct}% — так держать`;
+  else hint.textContent = "🎉 Все подтемы пройдены. Удачи на собеседовании!";
+}
+
+/* ======================================================================
+   НАВИГАЦИЯ / SCROLLSPY / ПРОЧЕЕ
+   ====================================================================== */
+function initScrollSpy() {
+  const cards = $$(".card");
+  const navItems = new Map();
+  $$(".nav-sub").forEach(a => navItems.set(a.dataset.target, a));
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        $$(".nav-sub").forEach(a => a.classList.remove("active"));
+        const item = navItems.get(e.target.id);
+        if (item) {
+          item.classList.add("active");
+          // раскрыть блок, если свёрнут
+          const block = item.closest(".nav-block");
+          if (block) block.classList.remove("collapsed");
+          // проскроллить активный пункт в зону видимости nav
+          item.scrollIntoView({ block: "nearest" });
+        }
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px", threshold: 0 });
+
+  cards.forEach(c => obs.observe(c));
+}
+
+function initSmoothNav() {
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[data-scroll]");
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      // при открытии по file:// браузер запрещает replaceState (origin "null") — не роняем клик
+      try { history.replaceState(null, "", "#" + id); } catch (_) {}
+      document.body.classList.remove("nav-open");
+    }
+  });
+}
+
+function initMobileNav() {
+  const toggle = () => document.body.classList.toggle("nav-open");
+  $("#burger").addEventListener("click", toggle);
+  $("#scrim").addEventListener("click", () => document.body.classList.remove("nav-open"));
+}
+
+function initToTop() {
+  const btn = $("#toTop");
+  window.addEventListener("scroll", () => {
+    btn.classList.toggle("show", window.scrollY > 600);
+  }, { passive: true });
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+function initReset() {
+  $("#resetBtn").addEventListener("click", () => {
+    state.solved = {}; state.doneSub = {};
+    $$(".card").forEach(c => c.classList.remove("done"));
+    $$(".nav-sub").forEach(a => a.classList.remove("done"));
+    $$(".task-item").forEach(item => {
+      const fb = item.querySelector("[data-feedback]");
+      if (fb) { fb.className = "feedback"; fb.innerHTML = ""; }
+      $$("input", item).forEach(inp => { inp.disabled = false; if (inp.type === "radio") inp.checked = false; else if (inp.hasAttribute("data-input")) inp.value = ""; });
+      $$(".choice", item).forEach(c => c.classList.remove("correct", "wrong", "locked"));
+      const btn = item.querySelector("[data-check]"); if (btn) btn.disabled = false;
+    });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function renderResources() {
+  const grid = $("#resGrid");
+  grid.innerHTML = CONTENT.resources.map(g => `
+    <div class="res-group">
+      <h3>${g.title}</h3>
+      <ul>
+        ${g.items.map(it => `<li><a href="${it.url}" target="_blank" rel="noopener">${it.name}</a>${it.note ? `<span class="res-note">${it.note}</span>` : ""}</li>`).join("")}
+      </ul>
+    </div>`).join("");
+}
+
+/* -------- init -------- */
+document.addEventListener("DOMContentLoaded", () => {
+  buildNav();
+  buildContent();
+  renderResources();
+  updateProgress();
+  initScrollSpy();
+  initSmoothNav();
+  initMobileNav();
+  initToTop();
+  initReset();
+});
+
+</script>
+</body>
+</html>
